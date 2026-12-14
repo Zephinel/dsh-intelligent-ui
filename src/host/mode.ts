@@ -469,8 +469,28 @@ export function installSessionControls(ctx: ModeHostContext, config: Intelligent
   })
 
   ctx.inject?.(['sessionProjections', 'commands'], (scope) => {
-    switchReady = true
-    scope.sessionProjections.register(createSessionProjection(viewFor))
+    // DSH 0.3.0: register() returns the awaitable registration handle; the
+    // callable return value is the deprecated legacy shape. Hold the switch gate
+    // closed until registration resolves — before that the extension stays
+    // always-on instead of reading a projection that is not ready yet.
+    const registered = scope.sessionProjections.register(createSessionProjection(viewFor))
+    if (registered !== null
+      && (typeof registered === 'object' || typeof registered === 'function')
+      && typeof (registered as { then?: unknown }).then === 'function') {
+      void (registered as Promise<unknown>).then(
+        () => {
+          switchReady = true
+          // The inject callback already ran syncAll() while the gate was still
+          // open (always-on); re-apply the persisted switch to existing agents.
+          syncAll()
+        },
+        (error: unknown) => {
+          ctx.logger?.warn(`intelligent-ui: session projection registration failed: ${error instanceof Error ? error.message : String(error)}`)
+        },
+      )
+    } else {
+      switchReady = true
+    }
 
     scope.commands.register({
       definitionId: 'dsh-intelligent-ui',

@@ -26,7 +26,7 @@ const VALID = 'root = Col([title])\ntitle = Title("Hello")'
 const ARTICLE = 'root = Col([toc, section])\ntoc = Toc(["一、Intro"])\nsection = Section("一、Intro", [Markdown("Body.")])'
 
 /** Mount the plugin with optional switch services, a fake settings document, and a private DSH_HOME. */
-function mount({ modeServices = true, persisted, settings, useConfig = settings !== undefined, templates = [], deferInject = false } = {}) {
+function mount({ modeServices = true, persisted, settings, useConfig = settings !== undefined, templates = [], deferInject = false, projectionRegistration } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'iui-mode-'))
   homes.push(home)
   process.env.DSH_HOME = home
@@ -41,6 +41,7 @@ function mount({ modeServices = true, persisted, settings, useConfig = settings 
     handlers: {},
     restrictions: [],
     disposed: [],
+    warnings: [],
   }
   const agents = []
   const values = {
@@ -70,7 +71,10 @@ function mount({ modeServices = true, persisted, settings, useConfig = settings 
     if (!list.includes('sessionProjections') || !list.includes('commands')) return
     callback({
       sessionProjections: {
-        register(definition) { rec.projection = definition },
+        register(definition) {
+          rec.projection = definition
+          return projectionRegistration === undefined ? undefined : projectionRegistration(definition)
+        },
       },
       commands: { register(definition) { rec.command = definition } },
     })
@@ -79,7 +83,7 @@ function mount({ modeServices = true, persisted, settings, useConfig = settings 
   const ctx = {
     tools: { register(definition) { rec.tool = definition } },
     systemPrompt: { section(section) { rec.sections.push(section) } },
-    logger: { warn() {} },
+    logger: { warn(message) { rec.warnings.push(String(message)) } },
     agents: { list: () => agents },
     on(event, handler) {
       rec.handlers[event] = handler
@@ -231,6 +235,59 @@ test('the session switch gates prompt and tool visibility', async () => {
   rec.command.handler({ agent: s1, rawInput: 'off' })
   assert.equal(rec.sections[0].text(promptContext('s1')), '')
   assert.ok(rec.sections[0].text(promptContext('s2')).length > 10_000)
+})
+
+test('an awaitable projection registration holds the switch gate until it resolves', async () => {
+  let settle
+  const ready = new Promise((resolve) => { settle = resolve })
+  const { rec, agents } = mount({ settings: { globalEnabled: false }, projectionRegistration: () => ready })
+  const s1 = makeAgent(rec, 's1')
+  agents.push(s1)
+  assert.ok(rec.projection, 'the definition reaches register synchronously')
+  assert.ok(rec.sections[0].text(promptContext('s1')).length > 0,
+    'before the registration resolves the extension stays always-on instead of reading an unready projection')
+  assert.equal(rec.restrictions.length, 0, 'no agent is restricted before the switch gate applies')
+  settle({})
+  await ready
+  await Promise.resolve()
+  assert.equal(rec.sections[0].text(promptContext('s1')), '',
+    'once registration resolves the session switch gate applies again')
+  assert.deepEqual(rec.restrictions, [{ deny: ['render_ui', 'edit_ui_blocks'] }],
+    'the resolved registration re-syncs existing agents to the persisted switch')
+})
+
+test('the callable-thenable registration shape DSH returns is observed like a promise', async () => {
+  let settle
+  const ready = new Promise((resolve) => { settle = resolve })
+  const dispose = () => {}
+  const callable = Object.assign(dispose, {
+    then: (onFulfilled, onRejected) => ready.then(onFulfilled, onRejected),
+    catch: (onRejected) => ready.catch(onRejected),
+  })
+  const { rec, agents } = mount({ settings: { globalEnabled: false }, projectionRegistration: () => callable })
+  const s1 = makeAgent(rec, 's1')
+  agents.push(s1)
+  assert.ok(rec.sections[0].text(promptContext('s1')).length > 0,
+    'a callable thenable still holds the gate until it settles')
+  settle({})
+  await ready
+  await Promise.resolve()
+  assert.equal(rec.sections[0].text(promptContext('s1')), '',
+    'the callable-thenable shape flips the gate on resolution')
+})
+
+test('a rejected projection registration warns and keeps the always-on fallback', async () => {
+  const { rec, agents } = mount({
+    settings: { globalEnabled: false },
+    projectionRegistration: () => Promise.reject(new Error('boom')),
+  })
+  const s1 = makeAgent(rec, 's1')
+  agents.push(s1)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.ok(rec.warnings.some((message) => message.includes('session projection registration failed') && message.includes('boom')),
+    `expected a registration warning, got ${JSON.stringify(rec.warnings)}`)
+  assert.ok(rec.sections[0].text(promptContext('s1')).length > 0, 'the always-on fallback stays available')
+  assert.equal(rec.restrictions.length, 0, 'a failed registration leaves no agent restricted')
 })
 
 test('style overrides are persisted and forced styles are enforced on the tool', async () => {

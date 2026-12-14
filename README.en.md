@@ -6,7 +6,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@zephinel/dsh-intelligent-ui?label=npm)](https://www.npmjs.com/package/@zephinel/dsh-intelligent-ui)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.2-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
 [![publish](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml/badge.svg)](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml)
 
 **Let DeepSeek Harness (DSH) answers grow interactive UI right inside them.** Explanations and analyses stay Markdown with interactive diagrams, charts or widgets embedded directly mid-answer; when you want a standalone itinerary, dashboard, form or quiz, the turn ends with an editable, exportable, savable interactive page. Ported from [Open Intelligent UI](https://github.com/thesysdev/open-intelligent-ui) (MIT) on [OpenUI Lang 1.0](https://openui.com), with an Agent Skill (`intelligent-ui`) registered automatically.
@@ -100,9 +100,9 @@ node scripts/install.mjs   # install into the web profile
 dsh web
 ```
 
-Environment: DSH 0.2.2 plugin API (validated on `0.2.2-rc.5`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` (included in DSH Web 0.2.2). There is no watch server: run `npm run build` and restart DSH after changes.
+Environment: DSH 0.3.0 plugin API (validated on `0.3.0-rc.2`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` (included in DSH Web 0.3.0). There is no watch server: run `npm run build` and restart DSH after changes.
 
-Current verification: Node tests **880/880** (Host 324, Client 516, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
+Current verification: Node tests **883/883** (Host 327, Client 516, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
 
 ## Contributing
 

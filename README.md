@@ -6,7 +6,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@zephinel/dsh-intelligent-ui?label=npm)](https://www.npmjs.com/package/@zephinel/dsh-intelligent-ui)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.2-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
 [![publish](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml/badge.svg)](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml)
 
 **让 DeepSeek Harness（DSH）的回答里直接长出可交互界面。** 解释、分析类回答保持 Markdown，需要图表、流程或小交互时直接嵌在正文里一起阅读；需要独立可用的行程、看板、表单或小测时，在轮末交付一张可编辑、可导出、可存模板的交互页面。基于 [Open Intelligent UI](https://github.com/thesysdev/open-intelligent-ui)（MIT）与 [OpenUI Lang 1.0](https://openui.com) 移植，并随插件自动注册 Agent Skill（`intelligent-ui`）。
@@ -100,9 +100,9 @@ node scripts/install.mjs   # 装进 web profile
 dsh web
 ```
 
-环境要求：DSH 0.2.2 插件接口（验证于 `0.2.2-rc.5`；正文内嵌需要 `0.2.2-rc.2+` 的 `conversation.chat.markdown.fence` 插槽）、Node 24（含 npm）与 pnpm、Git；浏览器端依赖 `@deepseek-ai/dsh-client-locale`（DSH Web 0.2.2 默认包含）。无独立 watch 服务，改动后运行 `npm run build` 并重启 DSH。
+环境要求：DSH 0.3.0 插件接口（验证于 `0.3.0-rc.2`；正文内嵌需要 `0.2.2-rc.2+` 的 `conversation.chat.markdown.fence` 插槽）、Node 24（含 npm）与 pnpm、Git；浏览器端依赖 `@deepseek-ai/dsh-client-locale`（DSH Web 0.3.0 默认包含）。无独立 watch 服务，改动后运行 `npm run build` 并重启 DSH。
 
-当前验证：Node 测试 **880/880**（Host 324、Client 516、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
+当前验证：Node 测试 **883/883**（Host 327、Client 516、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
 
 ## 贡献
 
