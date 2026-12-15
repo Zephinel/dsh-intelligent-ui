@@ -30,7 +30,6 @@ import { messageHasRenderUi, type ExportChatSnapshot } from './export-data.ts'
 import { exportCardsHtml } from './export-html.ts'
 import { artifactIdOfProgram, programsForExport } from './export-versions.ts'
 import { exportTemplatesFor, programsToExportCards } from './export-html-plan.ts'
-import { useStyleScheme } from './theme-mode.ts'
 import type { StyleCatalog } from './styles.ts'
 import { MenuDivider, MenuItem } from './Menu.tsx'
 import { exportCardsImage } from './export-image.ts'
@@ -93,10 +92,10 @@ const noProjection = (): undefined => undefined
  * @returns the icon button plus its portal menu, or null for answers that never rendered UI.
  */
 export function ExportAction({
-  messageId, programsFor, settings, styles, sessionId, useChat, useProjection, t = fallbackT,
+  messageId, programsFor, settings, styles, sessionId, useChat, useProjection, useTheme, t = fallbackT,
 }: ExportActionProps): ReactNode {
   const visible = useChat(snapshot => messageHasRenderUi(snapshot, String(messageId)))
-  const scheme = useStyleScheme()
+  const scheme = useTheme(snapshot => snapshot.active.colorScheme)
   // A theme-less result snapshot inherits the session's selected template; the
   // projection publishes the effective style id (a template id for saved styles).
   const sessionStyle = (useProjection ?? noProjection)(MODE_PROJECTION_KEY)?.style

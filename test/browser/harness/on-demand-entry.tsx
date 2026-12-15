@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { apply } from '../../../src/client/index.tsx'
 import { clientToken } from '../../../src/client/client-token.ts'
 import { translate, en, zh } from '../../../src/shared/locales.ts'
+import { useTheme } from './theme-prop.ts'
 import type { IntelligentUIModeView } from '../../../src/shared/intelligent-ui.ts'
 import { templates } from './style-fixtures.ts'
 
@@ -123,6 +124,7 @@ function Seat({ name, ...props }: { name: string; [key: string]: any }): ReactEl
   const t = translate(w.__lang === 'zh' ? zh : en)
   return createElement(Component, {
     ...props, ...injected, t,
+    useTheme,
     useProjection: () => view,
     useInput: (selector: (state: typeof input) => unknown) => selector(input),
     inputActions,

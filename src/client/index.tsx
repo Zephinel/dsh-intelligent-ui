@@ -70,8 +70,8 @@ import './index.css'
 /** Client plugin name shown by the shell. */
 export const name = 'intelligent-ui'
 
-/** Services this plugin reads: locale, slots, Session bindings, and command RPC. */
-export const inject = ['locale', 'sessions', 'slots', 'uiConversation', 'conversation', 'remote', 'remote.commands']
+/** Services this plugin reads: locale, theme, slots, Session bindings, and command RPC. */
+export const inject = ['locale', 'theme', 'sessions', 'slots', 'uiConversation', 'conversation', 'remote', 'remote.commands']
 
 /** Stable list id for the Turn-tail contribution. */
 const CARD_ID = 'intelligent-ui'

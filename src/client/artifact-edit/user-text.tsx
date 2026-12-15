@@ -6,7 +6,7 @@
  * matches that envelope in the original message text and collapses it into one
  * compact chip, keeping the user's own supplement text around it readable.
  */
-import { ReferenceChip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { ReferenceChip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { UserTextNodeProps, UserTextRule } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots'
 import { ARTIFACT_EDIT_SUMMARY, nextEditRequestSummary } from '../../shared/artifact-edit.ts'

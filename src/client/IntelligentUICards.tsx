@@ -25,7 +25,6 @@ import { OpenUIRenderer } from '../lib/render.tsx'
 import { resolveStyleThemeVars } from '../lib/style-theme.ts'
 import { resolveCardTheme } from './export-html-plan.ts'
 import type { StyleCatalog } from './styles.ts'
-import { useStyleScheme } from './theme-mode.ts'
 import { programsFromToolNodes, type ToolCallNode } from './programs.ts'
 import { recordRuntimeState, runtimeStateForProgram } from './runtime-state.ts'
 import { RendererBoundary } from './RendererBoundary.tsx'
@@ -156,7 +155,7 @@ const noProjection: SessionProjectionReader = () => undefined
  * @returns one card per program, or null for a Turn that called no render_ui tool.
  */
 export function IntelligentUICards({
-  turn, inputActions, usePrograms, sessionId, styles, styleActions = defaultStyleActions, adjustStyle, readInput, focusComposer, resolveImage, useProjection, t = fallbackT,
+  turn, inputActions, usePrograms, sessionId, styles, styleActions = defaultStyleActions, adjustStyle, readInput, focusComposer, resolveImage, useProjection, useTheme, t = fallbackT,
 }: PropsRuntime<'conversation.chat.turnTail'>
   & InjectFace<IntelligentUICardsInjected>
   & { readonly t?: Translate; readonly useProjection?: SessionProjectionReader }): ReactNode {
@@ -212,7 +211,7 @@ export function IntelligentUICards({
   }), [programs, fallbacksByDeletedId])
   const allPrograms = useMemo(() => [...redirectedPrograms, ...localPrograms], [redirectedPrograms, localPrograms])
   const catalog = useSyncExternalStore(styles.subscribe, styles.getSnapshot, styles.getSnapshot)
-  const scheme = useStyleScheme()
+  const scheme = useTheme(snapshot => snapshot.active.colorScheme)
   // A theme-less result snapshot inherits the session's selected template; the
   // projection publishes the effective style id (a template id for saved styles).
   const modeView = (useProjection ?? noProjection)(MODE_PROJECTION_KEY)

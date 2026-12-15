@@ -20,6 +20,7 @@ import { NESTED_CONTAINERS_PROGRAM, NESTED_CONTAINERS_TITLE } from '../fixtures/
 import { LARGE_PAGE_PROGRAM, LARGE_PAGE_TITLE, NESTED_PROPS_PROGRAM, NESTED_PROPS_TITLE, PROPS_CENTER_PROGRAM, PROPS_CENTER_TITLE, PROPS_DYNAMIC_PROGRAM, PROPS_DYNAMIC_TITLE, PROPS_LEGACY_AUTO_PROGRAM, PROPS_LEGACY_AUTO_TITLE, PROPS_PROGRAM, PROPS_TITLE } from '../fixtures/props-artifact.ts'
 import { DEEP_DASHBOARD_PROGRAM, DEEP_DASHBOARD_TITLE, VERY_DEEP_PROGRAM, VERY_DEEP_TITLE } from '../fixtures/deep-artifact.ts'
 import { templates } from './style-fixtures.ts'
+import { useTheme } from './theme-prop.ts'
 import { activeDraftKeyFor, artifactApplyNotices, discardDraft as discardArtifactDraft, dismissArtifactApplyNotice, draftSessionsFor, referenceForSession, savePendingStructureOps, submittedDraftsFor } from '../../../src/client/artifact-edit/store.ts'
 import { addLocalRevision, clearLocalRevisions } from '../../../src/client/artifact-edit/local-revisions.ts'
 import { clearRevisionFallbacks } from '../../../src/client/artifact-edit/revision-fallbacks.ts'
@@ -733,6 +734,7 @@ function SeatList({ name }: { name: string }): ReactElement {
       return createElement(Component, {
         key: `${String(definition.id ?? 'seat')}:${index}`,
         ...injected, t,
+        useTheme,
         useProjection: () => view,
         useInput: () => input,
         inputActions,
@@ -749,6 +751,7 @@ function Seat({ name, ...props }: { name: string; [key: string]: any }): ReactEl
   const t = translate(w.__lang === 'zh' ? zh : en)
   return createElement(Component, {
     ...props, ...injected, t,
+    useTheme,
     useProjection: () => view,
     useInput: () => input,
     inputActions,

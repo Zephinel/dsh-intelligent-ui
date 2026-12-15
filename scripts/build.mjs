@@ -29,7 +29,7 @@ const PLATFORM_MODULES = [
   'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client',
   '@deepseek-ai/cordis', '@tanstack/react-virtual',
   '@deepseek-ai/dsh-client-store', '@deepseek-ai/dsh-client-ui-slots',
-  '@deepseek-ai/dsh-client-ui-primitives', '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-primitives/client', '@deepseek-ai/dsh-client-ui-dockkit',
 ]
 
 /** Asset loaders: everything that is not text becomes an inline data URL. */

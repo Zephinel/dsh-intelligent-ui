@@ -9,7 +9,7 @@
 - DSH 插件接口按 **0.2.2** 开发，实际验证版本是 **0.2.2-rc.5**（内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）；**0.2.2-rc.3**（`next` 通道）有社区 PTC 实测（插件加载、`run_code` 子调用行正常）；本机 **0.2.2-rc.5** 已确认插件 Host/Client 正常挂载，并在隔离实例中真机验证了正文内嵌 UI 的渲染与交互；卡片、编辑与导出尚未在 rc.5 上系统复验；更晚的 DSH 版本未验证。
 - 构建/测试/发布工作流使用 **Node.js 24**；仓库没有 `engines` 或 `.nvmrc` 版本锁。
 - 已验证平台是 macOS（Web + DSH Desktop）与 Windows（DSH Desktop）；Linux 未验证。
-- 浏览器半边要求部署组合 `@deepseek-ai/dsh-client-locale`（DSH Web 0.2.2 默认包含）；最小自定义 profile 缺少它时开关和卡片不挂载。
+- 浏览器半边要求部署组合 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 默认包含）；最小自定义 profile 缺少任一时开关和卡片不挂载。
 - 插件详情页依赖 `dsh-settings` / `dsh-client-ui-settings`；交互页面导出依赖 `webServer`。最小 profile 缺少这些服务时对应 UI 不出现。
 - client bundle 更新后必须**重启 `dsh-web`**，刷新页面不够。
 

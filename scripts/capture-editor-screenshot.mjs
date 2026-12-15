@@ -142,7 +142,7 @@ try {
     plugins: [{
       name: 'platform-stubs',
       setup(build) {
-        build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives$/ }, () => ({ path: 'primitives', namespace: 'fixture' }))
+        build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives\/client$/ }, () => ({ path: 'primitives', namespace: 'fixture' }))
         build.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: PRIMITIVES_STUB, resolveDir: root }))
       },
     }],

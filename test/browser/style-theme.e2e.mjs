@@ -20,7 +20,7 @@ try {
     define: { 'process.env.NODE_ENV': '"production"' }, logLevel: 'silent',
     // Only shell icons are replaced; cards, renderer, CSS and theme hooks are production code.
     plugins: [{ name: 'shell-icons', setup(build) {
-      build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives$/ }, () => ({ path: 'icons', namespace: 'fixture' }))
+      build.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives\/client$/ }, () => ({ path: 'icons', namespace: 'fixture' }))
       build.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const IconChevronDownOutlineRegular = () => null; export const IconSparkleRegular = () => null; export const ReferenceChip = () => null; export const IconCloseOutlineRegular = () => null; export const IconTrashOutlineRegular = () => null; ' }))
     } }],
   })

@@ -9,6 +9,7 @@ import { createStyleCatalog } from '../src/client/styles.ts'
 import { translate, en, zh } from '../src/shared/locales.ts'
 import type { IntelligentUIModeView } from '../src/shared/intelligent-ui.ts'
 import { templates } from '../test/browser/harness/style-fixtures.ts'
+import { useTheme } from '../test/browser/harness/theme-prop.ts'
 import '../src/client/index.css'
 import 'katex/dist/katex.min.css'
 
@@ -44,6 +45,7 @@ function Shot() {
   }), [formState])
   if (shot === 'settings') return <SettingsPage styles={styles} settingsForm={settingsForm as never} t={t} />
   if (shot === 'result') return <IntelligentUICards turn={{ turn: 1 } as never} styles={styles} sessionId="e2e-session"
+    useTheme={useTheme}
     useProjection={() => ({ ...base, styleEdit: true }) as never}
     usePrograms={() => nodes as never} adjustStyle={async () => null} t={t} />
   return <div data-screenshot-composer>

@@ -8,7 +8,7 @@
 
 ## 安装
 
-需要 DSH 0.3.0（`dsh` CLI）与 Node 24。浏览器半边还要求部署组合了 `@deepseek-ai/dsh-client-locale`（DSH Web 0.3.0 默认包含；缺少它时开关和卡片不会挂载，Host 工具与提示词不受影响）。
+需要 DSH 0.3.0（`dsh` CLI）与 Node 24。浏览器半边还要求部署组合了 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 0.3.0 默认包含；缺少任一时开关和卡片不会挂载，Host 工具与提示词不受影响）。
 
 安装 DSH CLI 并确认工具版本（仓库没有 `engines` 或 `.nvmrc` 版本锁，需自行选用 Node 24；Host 的 Node 22 编译目标不代表整个工具链已在 Node 22 验证。Git 仅获取源码时需要，未指定最低版本）：
 

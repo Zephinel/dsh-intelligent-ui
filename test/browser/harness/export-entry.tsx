@@ -21,6 +21,7 @@ import { createStyleCatalog } from '../../../src/client/styles.ts'
 import { createWorkspaceImageResolver } from '../../../src/client/image-source.ts'
 import { templates } from './style-fixtures.ts'
 import { ExportAction } from '../../../src/client/ExportAction.tsx'
+import { useTheme } from './theme-prop.ts'
 import { registerArtifactRevision, selectArtifactRevision } from '../../../src/client/artifact-edit/artifact-version.ts'
 import type { ExportChatSnapshot } from '../../../src/client/export-data.ts'
 import { fallbackT } from '../../../src/shared/locales.ts'
@@ -265,6 +266,7 @@ function App(): ReactElement {
           programsFor={() => PROGRAMS}
           settings={() => SETTINGS}
           useChat={useChat}
+          useTheme={useTheme}
           t={fallbackT}
         />
         <button type="button" aria-label="branch">branch</button>
@@ -274,6 +276,7 @@ function App(): ReactElement {
           programsFor={() => []}
           settings={() => SETTINGS}
           useChat={useChat}
+          useTheme={useTheme}
           t={fallbackT}
         />
       </div>
@@ -312,6 +315,7 @@ function StageExportFixture(): ReactElement {
         programsFor={() => STAGE_PROGRAMS}
         settings={() => SETTINGS}
         useChat={useChat}
+        useTheme={useTheme}
         t={fallbackT}
       />
     </div>
@@ -330,6 +334,7 @@ function StageExportFixture(): ReactElement {
         programsFor={() => MISSING_STAGE_PROGRAMS}
         settings={() => SETTINGS}
         useChat={useChat}
+        useTheme={useTheme}
         t={fallbackT}
       />
     </div>

@@ -8,7 +8,7 @@ This page expands the installation and development details summarised in the REA
 
 ## Installation
 
-Requires DSH 0.3.0 (the `dsh` CLI) and Node 24. The browser half additionally requires a deployment that composes `@deepseek-ai/dsh-client-locale` (included by default in DSH Web 0.3.0; without it the switch and card do not mount, while the Host tool and prompt keep working).
+Requires DSH 0.3.0 (the `dsh` CLI) and Node 24. The browser half additionally requires a deployment that composes `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included by default in DSH Web 0.3.0; without either the switch and card do not mount, while the Host tool and prompt keep working).
 
 Install the DSH CLI and confirm the tool versions (the repository has no `engines` or `.nvmrc` pin, so pick Node 24 yourself; the Host's Node 22 build target does not mean the whole toolchain was verified on Node 22. Git is only needed to get the source, and no minimum version is specified):
 

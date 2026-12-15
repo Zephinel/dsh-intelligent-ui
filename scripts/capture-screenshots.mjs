@@ -224,7 +224,7 @@ try {
   await build({ ...common, entryPoints: [join(temp, 'layout-entry.tsx')], outfile: join(temp, 'layout.js') })
   await build({ ...common, entryPoints: [join(root, 'scripts/screenshot-entry.tsx')], outfile: join(temp, 'surface.js'),
     plugins:[{ name:'shell-glyphs', setup(build) {
-      build.onResolve({filter:/^@deepseek-ai\/dsh-client-ui-primitives$/}, () => ({path:'glyphs',namespace:'screenshot'}))
+      build.onResolve({filter:/^@deepseek-ai\/dsh-client-ui-primitives\/client$/}, () => ({path:'glyphs',namespace:'screenshot'}))
       build.onLoad({filter:/.*/,namespace:'screenshot'}, () => ({contents:'export { ChevronDown as IconChevronDownOutlineRegular, Sparkles as IconSparkleRegular } from "lucide-react"',resolveDir:root}))
     }}],
   })

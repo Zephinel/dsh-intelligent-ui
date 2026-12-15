@@ -100,9 +100,9 @@ node scripts/install.mjs   # 装进 web profile
 dsh web
 ```
 
-环境要求：DSH 0.3.0 插件接口（验证于 `0.3.0-rc.2`；正文内嵌需要 `0.2.2-rc.2+` 的 `conversation.chat.markdown.fence` 插槽）、Node 24（含 npm）与 pnpm、Git；浏览器端依赖 `@deepseek-ai/dsh-client-locale`（DSH Web 0.3.0 默认包含）。无独立 watch 服务，改动后运行 `npm run build` 并重启 DSH。
+环境要求：DSH 0.3.0 插件接口（验证于 `0.3.0-rc.2`；正文内嵌需要 `0.2.2-rc.2+` 的 `conversation.chat.markdown.fence` 插槽）、Node 24（含 npm）与 pnpm、Git；浏览器端依赖 `@deepseek-ai/dsh-client-locale` 与主题服务 `@deepseek-ai/dsh-client-ui-theme`（DSH Web 0.3.0 默认包含）。无独立 watch 服务，改动后运行 `npm run build` 并重启 DSH。
 
-当前验证：Node 测试 **883/883**（Host 327、Client 516、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
+当前验证：Node 测试 **887/887**（Host 327、Client 520、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
 
 ## 贡献
 

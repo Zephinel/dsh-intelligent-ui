@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { IntelligentUICards } from '../../../src/client/IntelligentUICards.tsx'
 import { createStyleCatalog } from '../../../src/client/styles.ts'
+import { useTheme } from './theme-prop.ts'
 import { templates } from './style-fixtures.ts'
 import '../../../src/client/index.css'
 
@@ -45,5 +46,5 @@ nodes.push({ root: {
 } } as never)
 
 createRoot(document.getElementById('root')!).render(createElement(IntelligentUICards, {
-  turn: { turn: 1 }, inputActions: undefined, sessionId: 'e2e-session', styles, usePrograms: () => nodes,
+  turn: { turn: 1 }, inputActions: undefined, sessionId: 'e2e-session', styles, usePrograms: () => nodes, useTheme,
 } as never))

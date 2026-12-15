@@ -9,7 +9,7 @@
  * call arguments, and is clipped to a single line.
  */
 import type { ReactElement } from 'react'
-import { DisclosureRow } from '@deepseek-ai/dsh-client-ui-primitives'
+import { DisclosureRow } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { RemixIcon } from '../lib/components/remix-icon.tsx'
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { fallbackT, type Translate } from '../shared/locales.ts'
