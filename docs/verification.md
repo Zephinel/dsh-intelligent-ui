@@ -12,7 +12,7 @@
 - 组件总览页、旧金山行程、咖啡计算器、SVG 折纸教程均正常渲染；照片（Wikipedia/Wikimedia）、MapLibre 地图 + pin、图表、表单、计时器、翻转卡、撒花、HtmlView 动画可用。
 - 交互：勾选时间线计数更新、SegmentedControl 联动、表单与按钮状态正常；暗色主题自动切换。
 - 响应式：390 / 546 / 768 / 1092 px 下无横向溢出（补齐了组件库依赖的 `box-sizing` 作用域 reset）。
-- 测试（实时子项）：最新 `main` 与当前发布版本（`0.7.0`）的门禁计数见文末最新验证记录与 `docs/current-facts.json`；下方各版本/早期记录保留为历史。
+- 测试（实时子项）：最新 `main` 与当前发布版本（`0.7.1`）的门禁计数见文末最新验证记录与 `docs/current-facts.json`；下方各版本/早期记录保留为历史。
 - **Agent Skill 端到端**：在真实 DSH 会话里模型调用 `skill { name: "intelligent-ui" }` 成功加载 `<skill_content>`（15 KB 正文 + references 基目录提示），随后按技能用 `render_ui` 生成并渲染了验证页。
 - **bundle 安装链路**：用 `npm pack` 产物在一次性 profile（`~/.dsh/profiles/zbundle-test`，依赖 `file:/tmp/…tgz` + `dsh.profile.bundles`）里安装，`dsh --profile zbundle-test --dump-config` 退出 0，输出出现 `# == @zephinel/dsh-intelligent-ui` 与插入行 `id: intelligent-ui / name: '@zephinel/dsh-intelligent-ui'`（验证后已清理）。
 - **三档开关端到端（0.2.1 时代记录）**：默认「关闭」请求里没有 `render_ui`、提示词为空；选「仅本会话」后本会话请求带工具与提示词并渲染出卡片，而新开会话仍是关闭；选「全部会话」后新开会话直接带工具与提示词；选「关闭」后文件清空、新会话再次无工具无提示词；两个标签页之间控件状态通过 BroadcastChannel 同步；状态文件 `{ "global": false, "sessions": [] }` 与投影行为符合预期。0.3 的会话开关/样式覆盖与 Article 页面尚待实机验证。
@@ -27,7 +27,7 @@
 - **界面语言**：zh/en 字典 key 对齐、档位控件中文 SSR、渲染器组件（Code / Timer / Map / 空程序兜底）中文与英文回退 SSR 均由自动检查覆盖；尚未在运行中的 Web UI 里手动切换语言做人工点验。
 - **0.2.0 发布**：推送 tag `v0.2.0-26-10-21` 触发 GitHub Actions [run 39592467955](https://github.com/Zephinel/dsh-intelligent-ui/actions/runs/39592467955)（`publish.yml`，33 s）并完成发布；registry `latest` = `0.2.0-26-10-21`，`gitHead` = `e5ce0af`，`npm audit signatures` 验证了 registry signature 与 provenance attestation（SLSA v1）。GitHub release：[v0.2.0-26-10-21](https://github.com/Zephinel/dsh-intelligent-ui/releases/tag/v0.2.0-26-10-21)。
 - **0.2.1 发布**：配置从 Settings 迁移到插件详情页（`plugins.bundle.config`，key 为包名），开关改用 DSH 原生样式；tag `v0.2.1-26-10-21` 触发 [run 39596441971](https://github.com/Zephinel/dsh-intelligent-ui/actions/runs/39596441971)，registry `latest` = `0.2.1-26-10-21`（`gitHead` = `4dcd34b`），`npm audit signatures` 验证了 provenance；本地 `npm run check` 65 tests、`npm pack` 34 个文件。GitHub release：[v0.2.1-26-10-21](https://github.com/Zephinel/dsh-intelligent-ui/releases/tag/v0.2.1-26-10-21)。
-- 已验证的 DSH 版本：**0.2.2-rc.5**（`dsh --version`；正文内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）。更晚的版本未验证。
+- 已验证的 DSH 版本：**0.3.0-rc.2**（`dsh --version`；正文内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）。更晚的版本未验证。
 - **平台覆盖**：macOS（Web + DSH Desktop）与 Windows（DSH Desktop）均已安装并验证基本使用（输入框 UI 控件、卡片）；Linux 未验证。
 - **0.2.2 发布**（纯文档）：修正 README 的 CJK 加粗渲染与平台验证说明；tag `v0.2.2-26-10-21` 触发 [run 39598770488](https://github.com/Zephinel/dsh-intelligent-ui/actions/runs/39598770488)，registry `latest` = `0.2.2-26-10-21`（`gitHead` = `aac3f86`），provenance 已验证；无代码或行为变化。
 - **0.3.0 发布**：把回答样式、图片导出与交互页面导出作为 0.3.0 发布，并修正随包 Agent Skill 的工具契约文档；tag `v0.3.0-26-10-22`（annotated）触发 [run 39785829751](https://github.com/Zephinel/dsh-intelligent-ui/actions/runs/39785829751)（40 s），registry `latest` = `0.3.0-26-10-22`，`gitHead` = `8cfd0cd`；GitHub Release 于 2026-10-22 回填：[v0.3.0-26-10-22](https://github.com/Zephinel/dsh-intelligent-ui/releases/tag/v0.3.0-26-10-22)。provenance 记录在透明度日志（logIndex 3388870856），临时目录安装后 `npm audit signatures` 报告 2 个包 attestation 验证通过。本地 `npm run check` 102 tests，`npm pack` 40 个文件（3.63 MB / 解包 9.45 MB）。实测 registry 元数据在 publish 后约 5 分钟才可见、tarball 又晚 1–2 分钟（期间 `npm install` 返回 404），不是发布失败。
@@ -1327,3 +1327,9 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 - **改动**：`IntelligentUICards`、`ExportAction` 删除私有 `theme-mode.ts`，改从 slot props 取 `useTheme`；客户端 `inject` 加 `theme`（按 DSH 契约，插件因此在 `useTheme` 发布后启动、并在 `theme` 撤销时卸载）。直接挂载这两个组件的浏览器 harness 加上与旧语义一致的 `useTheme` 替身（`data-ds-dark-theme` 与系统偏好两条路径都保留）。两处 primitives 导入、构建 external 列表与 6 个 fixture 的 esbuild resolve filter 改为只匹配 `/client` 子路径。新增 `test/client/theme-prop.test.mjs`（4 条，先红后绿）钉住 inject 与标准 prop 的使用。
 - **门禁**：`npm run check` PASS；Node **887/887** = Host **327** + Client **520** + packaging **40**；构建 host **904 kB**、client **4.21 MB**（js 3.96 / css 249.3 kB）；pack **71** 文件，非构建 **3,911,141** 字节。浏览器 **12/12** 套件重跑 PASS（`artifact-edit` **944 checks**、`nested-edit-renderer` 75、`update-prompt` 39、`export-image` 76 条断言）。
 - **证据边界**：未在真实 DSH 0.3.0-rc.2 GUI 里重跑主题切换（`useTheme` 注入与快照来自宿主 theme 服务）；`/client` 的模块表归一化由本机 0.3.0-rc.2 的 `dsh-client-modules` 源码 `resolveModuleId` 佐证。
+
+## 2026-12-17 — 0.7.1 发布准备
+
+- **版本与文档**：发布提交将 `package.json` / `package-lock.json` 升到 **0.7.1**，把 `Unreleased` 条目移入 `## [0.7.1] - 2026-12-17`，并新增 `release-notes/0.7.1.md` / `.en.md`。README 对、development 对与随包 `integration.md` 的安装 pin 和版本声明同步到 0.7.1；DSH 兼容声明更新为 `0.3.0-rc.2`，并修正随包 integration 的 `allow-version` 示例与文档中的旧 Host 版本声明。
+- **门禁**：`npm run check` PASS；Node **887/887** = Host **327** + Client **520** + packaging **40**；`tsc --noEmit` 通过；构建 host **904 kB**、client **4.21 MB**（js 3.96 / CSS 249.3 kB）；浏览器 **12/12** 套件沿用当前 main CI 的绿色结果，`artifact-edit` **944 checks**、`nested-edit-renderer` **75**、图片导出 **76** 条断言、`update-prompt` **39**；pack **71** 文件，非构建 **3,911,035** 字节；`check:docs-install` / `check:docs-facts` / `check:docs-links` / `check:pack-facts` 通过。
+- **证据边界**：本轮改动的代码只有 0.7.0 之后已在 12-15 验证的 DSH 0.3.0 兼容改动，未重跑浏览器套件；发布结果另记。市场索引的版本按其自身刷新周期更新，不作当前版本声明。

@@ -9,18 +9,18 @@ The same package ships the Agent Skill in `skills/intelligent-ui/`. A deployment
 
 ## Current status
 
-**Published stable:** `@zephinel/dsh-intelligent-ui@0.7.0` is on npm and the repository is public at `Zephinel/dsh-intelligent-ui`; that package carries the four-form inline UI as the default presentation for explanations, plus turn-tail cards, in-place editing with revision history, standalone pages, local images and style switching. Install the npm package for a released version or the GitHub bundle for the latest commits; the local-checkout flow remains available for development.
+**Published stable:** `@zephinel/dsh-intelligent-ui@0.7.1` is on npm and the repository is public at `Zephinel/dsh-intelligent-ui`; that package carries the four-form inline UI as the default presentation for explanations, plus turn-tail cards, in-place editing with revision history, standalone pages, local images and style switching. Install the npm package for a released version or the GitHub bundle for the latest commits; the local-checkout flow remains available for development.
 
 ## Requirements
 
-- DSH **0.2.2** (validated on `0.2.2-rc.5`: Host/Client mount plus a natural-prompt real-GUI inline-rendering test; `0.2.2-rc.3` on the `next` channel has a community PTC check, while card editing/export were not systematically re-verified there), Node **24**. Inline UI fences additionally need the `conversation.chat.markdown.fence` client slot introduced in DSH 0.2.2-rc.2; on an older Host the `openui` fences stay plain code blocks.
+- DSH **0.3.0** (validated on `0.3.0-rc.2`: an isolated Web boot passes `npm run check:release`; the Node, renderer and browser suites pass), Node **24**. Inline UI fences additionally need the `conversation.chat.markdown.fence` client slot introduced in DSH 0.2.2-rc.2; on an older Host the `openui` fences stay plain code blocks.
 - The **web** profile (or any profile whose app has a browser chat surface); the client half declares `"dsh": { "client": { "platform": "web" } }`.
 - Interactive-page export additionally needs a `webServer` service so the Host can serve the standalone renderer assets; without it image export still works and page export reports a build failure.
 - Style catalog and management require Host `webServer` plus `connection.requestRejection` authentication. On-demand uses the deployment's normal default conversation model services and session events; there is no extension-owned draft model endpoint, `llm` injection or `agentDefaultModel` injection. The structured clarification path additionally needs the built-in `ask_user_question` tool; a text fallback keeps the operation pending for the next message instead of requiring an immediate re-arm.
 - The app composes the client locale and theme services (`@deepseek-ai/dsh-client-locale`, `@deepseek-ai/dsh-client-ui-theme`; DSH Web includes both by default). The browser half requires the `locale` and `theme` services: without either the switch and the card do not mount, while the Host tool and prompt keep working. UI dictionaries live in `src/shared/locales.ts` (`zh` as the key-set source of truth, `en` checked complete); the renderer falls back to English outside DSH.
 - Network access for the nice-to-haves: Wikipedia/Wikimedia (photo search), OpenFreeMap tiles and OSRM demo routing (Map). Offline, the page still renders with the fallbacks described below.
 - Runtime dependency **`@deepseek-ai/schemastery`** (~3.18.5), installed with the package; the Host uses it only for the Plugin detail page Config schema.
-- The package declares **no `engines.dsh` yet**; it was verified against `0.2.2-rc.5`. A later DSH may refuse it until a compatible release lands or an exact-version exemption is granted (below).
+- The package declares **no `engines.dsh` yet**; it was verified against `0.3.0-rc.2`. A later DSH may refuse it until a compatible release lands or an exact-version exemption is granted (below).
 
 ## Session switch and answer style
 
@@ -54,8 +54,8 @@ The browser half follows DSH's UI language and needs no configuration:
 The package declares `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }`, and that patch inserts the host row `id: intelligent-ui` with `name: '@zephinel/dsh-intelligent-ui'`. Installing the repository as a bundle installs the package into the profile and selects it in the profile's ordered layer list:
 
 ```sh
-# npm 0.7.0 (inline UI, cards, editing and export; pinned)
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.0
+# npm 0.7.1 (inline UI, cards, editing and export; pinned)
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
 # or GitHub main (latest commits; needs the build toolchain)
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 ```
@@ -76,7 +76,7 @@ If DSH refuses the package for version incompatibility, either install a compati
 
 ```sh
 dsh plugin --profile web version-exemptions
-dsh plugin --profile web allow-version @zephinel/dsh-intelligent-ui@0.7.0 --dsh-version 0.2.2-rc.5 --accept-risk
+dsh plugin --profile web allow-version @zephinel/dsh-intelligent-ui@0.7.1 --dsh-version 0.3.0-rc.2 --accept-risk
 ```
 
 Remove it with the mirror command:
@@ -226,4 +226,4 @@ Work top-down; each step rules out one layer:
 - Interactive pages are self-contained but large (about 3.4–4.9 MB) and keep only the exporting theme; non-free cards keep the 760px measure and the live 12px card gap, free results use the full page width, and their photos, maps and routing still use the same third-party services as inside DSH.
 - **Image export follows the live cards, not the whole page.** Portaled overlays — an open `Popover` panel and `Celebration` confetti live on `<body>` — are visible on screen but absent from the saved PNG; everything inside the card, including an expanded `Map` dialog, is captured.
 - The `/iui` Host replies and the command palette's command description stay English even in a Chinese UI; both are DSH platform behavior, and the command palette localizes only first-party commands by identity.
-- The package is published on npm as `@zephinel/dsh-intelligent-ui@0.7.0`; pin a version for reproducibility. Publishing a new version needs a version bump plus the packaging checks in `test/packaging/`.
+- The package is published on npm as `@zephinel/dsh-intelligent-ui@0.7.1`; pin a version for reproducibility. Publishing a new version needs a version bump plus the packaging checks in `test/packaging/`.

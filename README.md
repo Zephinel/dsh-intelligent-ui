@@ -13,7 +13,7 @@
 
 ![正文内嵌 UI：解释 Agent Harness 与 Model 的分工，中间直接嵌一个可交互的四阶段流程图](assets/intelligent-ui-readme-inline-zh.webp)
 
-> **当前状态**：npm `latest` 为 `@zephinel/dsh-intelligent-ui@0.7.0`：解释类回答默认正文内嵌 UI，独立页面以可编辑卡片交付，并含编辑、修订、导出与模板。已收录于 awesome-dsh-plugin / dsh-market、Open Plugin Market 等社区市场，版本变更见 [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md)。
+> **当前状态**：npm `latest` 为 `@zephinel/dsh-intelligent-ui@0.7.1`：解释类回答默认正文内嵌 UI，独立页面以可编辑卡片交付，并含编辑、修订、导出与模板。已收录于 awesome-dsh-plugin / dsh-market、Open Plugin Market 等社区市场，版本变更见 [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md)。
 
 [安装](#安装) · [效果](#效果) · [生成与编辑](#生成与编辑) · [文档索引](#文档索引) · [本地开发](#获取代码与本地开发)
 
@@ -22,8 +22,8 @@
 **DSH Web**（二选一，安装后若已有 Web 进程请重启）：
 
 ```bash
-# npm 0.7.0：正文内嵌 UI、轮末卡片、编辑与导出（固定版本）
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.0
+# npm 0.7.1：正文内嵌 UI、轮末卡片、编辑与导出（固定版本）
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
 # 或跟随 GitHub main 的最新提交（需本地构建工具，首次可能提示允许 build scripts）
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 dsh web

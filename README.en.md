@@ -13,7 +13,7 @@
 
 ![Inline UI inside an explanation: an interactive four-stage flow diagram embedded mid-answer](assets/intelligent-ui-readme-inline-en.webp)
 
-> **Current status**: npm `latest` is `@zephinel/dsh-intelligent-ui@0.7.0`: inline UI in explanations by default, standalone pages as editable cards, plus editing, revisions, export and templates. Also listed in awesome-dsh-plugin / dsh-market and Open Plugin Market; see [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md).
+> **Current status**: npm `latest` is `@zephinel/dsh-intelligent-ui@0.7.1`: inline UI in explanations by default, standalone pages as editable cards, plus editing, revisions, export and templates. Also listed in awesome-dsh-plugin / dsh-market and Open Plugin Market; see [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md).
 
 [Install](#install) · [What it looks like](#what-it-looks-like) · [Generate and edit](#generate-and-edit) · [Documentation index](#documentation-index) · [Local development](#getting-the-code-and-local-development)
 
@@ -22,8 +22,8 @@
 **DSH Web** (pick one; restart any running Web process after installing):
 
 ```bash
-# npm 0.7.0: inline UI, turn-tail cards, editing and export (pinned)
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.0
+# npm 0.7.1: inline UI, turn-tail cards, editing and export (pinned)
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
 # or follow the latest commits on GitHub main (needs local build tools and possibly build-script approval)
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 dsh web
