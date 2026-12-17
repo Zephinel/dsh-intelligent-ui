@@ -1325,6 +1325,7 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 
 - **背景**：DSH 的 `PropsRuntime` 已提供全局标准 prop `useTheme`（`SnapshotSelectorHook<ThemeSnapshot>`）；组件直接读 `snapshot.active.colorScheme`，就不必自己用 MutationObserver 观察 `body[data-ds-dark-theme]`。另外 `@deepseek-ai/dsh-client-ui-primitives` 的导出同时有根入口与 `./client`，DSH 模块表的 `resolveModuleId` 会把 `<package>/client` 归一成包 entry，`/client` 是规范写法。
 - **改动**：`IntelligentUICards`、`ExportAction` 删除私有 `theme-mode.ts`，改从 slot props 取 `useTheme`；客户端 `inject` 加 `theme`（按 DSH 契约，插件因此在 `useTheme` 发布后启动、并在 `theme` 撤销时卸载）。直接挂载这两个组件的浏览器 harness 加上与旧语义一致的 `useTheme` 替身（`data-ds-dark-theme` 与系统偏好两条路径都保留）。两处 primitives 导入、构建 external 列表与 6 个 fixture 的 esbuild resolve filter 改为只匹配 `/client` 子路径。新增 `test/client/theme-prop.test.mjs`（4 条，先红后绿）钉住 inject 与标准 prop 的使用。
+- **Release claims audit**: `npm run check:docs-install` 对 `@zephinel/dsh-intelligent-ui@0.7.1` 的 5 处文档通过；发布前查询两个已配置的市场索引均仍是 `0.7.0`，因此文档只写刷新策略、不写市场的当前版本，并继续给固定版本命令与 GitHub main 两条立即安装路径。
 - **门禁**：`npm run check` PASS；Node **887/887** = Host **327** + Client **520** + packaging **40**；构建 host **904 kB**、client **4.21 MB**（js 3.96 / css 249.3 kB）；pack **71** 文件，非构建 **3,911,141** 字节。浏览器 **12/12** 套件重跑 PASS（`artifact-edit` **944 checks**、`nested-edit-renderer` 75、`update-prompt` 39、`export-image` 76 条断言）。
 - **证据边界**：未在真实 DSH 0.3.0-rc.2 GUI 里重跑主题切换（`useTheme` 注入与快照来自宿主 theme 服务）；`/client` 的模块表归一化由本机 0.3.0-rc.2 的 `dsh-client-modules` 源码 `resolveModuleId` 佐证。
 
