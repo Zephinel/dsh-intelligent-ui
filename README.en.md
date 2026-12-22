@@ -100,7 +100,7 @@ node scripts/install.mjs   # install into the web profile
 dsh web
 ```
 
-Environment: DSH 0.3.0 plugin API (validated on `0.3.0-rc.2`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included in DSH Web 0.3.0). There is no watch server: run `npm run build` and restart DSH after changes.
+Environment: DSH 0.3.0 plugin API (validated on `0.3.0-rc.2` and `0.3.0-rc.4`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included in DSH Web 0.3.0). There is no watch server: run `npm run build` and restart DSH after changes.
 
 Current verification: Node tests **893/893** (Host 327, Client 526, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
 

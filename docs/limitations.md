@@ -6,7 +6,7 @@
 
 ## 运行环境与兼容性
 
-- DSH 插件接口按 **0.3.0** 适配，实际验证版本是 **0.3.0-rc.2**（内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）：`npm run check:release` 在 0.3.0-rc.2 的隔离 Web 实例上通过，Node 与渲染器门禁及 12 个浏览器套件也已通过；尚未在真实 0.3.0-rc.2 GUI 中重跑主题切换。更晚的 DSH 版本未验证。
+- DSH 插件接口按 **0.3.0** 适配，已在 **0.3.0-rc.2**（既有完整验证）与 **0.3.0-rc.4**（0.7.2 的 `npm run check:release` 隔离 Web 启动，以及同时启用官方语音输入的真实 Web GUI 检查）验证（内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）；Node、渲染器门禁及 12 个浏览器套件通过。主题切换未在 rc.4 的真实 GUI 中重跑。
 - 构建/测试/发布工作流使用 **Node.js 24**；仓库没有 `engines` 或 `.nvmrc` 版本锁。
 - 已验证平台是 macOS（Web + DSH Desktop）与 Windows（DSH Desktop）；Linux 未验证。
 - 浏览器半边要求部署组合 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 默认包含）；最小自定义 profile 缺少任一时开关和卡片不挂载。

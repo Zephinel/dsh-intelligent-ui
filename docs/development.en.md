@@ -16,7 +16,7 @@ Install the DSH CLI and confirm the tool versions (the repository has no `engine
 npm install -g @deepseek-ai/dsh
 node --version   # v24.x
 npm --version
-dsh --version    # validated: 0.3.0-rc.2; inline UI needs the fence slot in 0.2.2-rc.2+
+dsh --version    # validated: 0.3.0-rc.4 (and 0.3.0-rc.2); inline UI needs the fence slot in 0.2.2-rc.2+
 ```
 
 `dsh plugin` forwards to pnpm, so pnpm must be on PATH; without it DSH reports `pnpm was not found`.

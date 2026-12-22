@@ -16,7 +16,7 @@
 npm install -g @deepseek-ai/dsh
 node --version   # v24.x
 npm --version
-dsh --version    # 已验证：0.3.0-rc.2；内嵌 UI 需要 0.2.2-rc.2+ 的 fence 插槽
+dsh --version    # 已验证：0.3.0-rc.4（及 0.3.0-rc.2）；内嵌 UI 需要 0.2.2-rc.2+ 的 fence 插槽
 ```
 
 `dsh plugin` 把参数转发给 pnpm，因此 pnpm 必须在 PATH 上；缺少时 DSH 会报 `pnpm was not found`。

@@ -6,7 +6,7 @@ This page lists only the **current** boundaries and unverified areas; implemente
 
 ## Runtime and compatibility
 
-- The DSH plugin API targets **0.3.0**; the validated build is **0.3.0-rc.2** (inline UI needs the `conversation.chat.markdown.fence` slot in **0.2.2-rc.2+**): `npm run check:release` passes on an isolated Web instance under 0.3.0-rc.2, and the Node, renderer and 12 browser suites pass; theme switching has not been re-run in a real 0.3.0-rc.2 GUI. Later DSH versions are untested.
+- The DSH plugin API targets **0.3.0** and has been validated on **0.3.0-rc.2** (earlier full validation) and **0.3.0-rc.4** (0.7.2 passes `npm run check:release` on an isolated Web boot and a real Web GUI check with the official voice input enabled) (inline UI needs the `conversation.chat.markdown.fence` slot in **0.2.2-rc.2+**); the Node, renderer and 12 browser suites pass. Theme switching has not been re-run in a real rc.4 GUI.
 - Build, test and release workflows use **Node.js 24**; the repository pins neither `engines` nor `.nvmrc`.
 - Validated platforms are macOS (Web + DSH Desktop) and Windows (DSH Desktop); Linux is not verified.
 - The browser half requires the `@deepseek-ai/dsh-client-locale` and `@deepseek-ai/dsh-client-ui-theme` locale/theme services in the deployment (DSH Web includes both); a minimal profile without either cannot mount the switch or cards.
