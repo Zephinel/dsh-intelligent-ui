@@ -13,6 +13,7 @@ import { UpdatePrompt } from '../../../src/client/UpdatePrompt.tsx'
 import { ToggleControl } from '../../../src/client/ToggleControl.tsx'
 import { createUpdatePromptController } from '../../../src/client/update-prompt-controller.ts'
 import { parseUpdatePromptState, UPDATE_PROMPT_STORAGE_KEY } from '../../../src/client/update-prompt.ts'
+import { toggleStandardProps } from '../../support/toggle-harness.ts'
 
 const params = new URLSearchParams(location.search)
 const lang = params.get('lang') === 'en' ? 'en' : 'zh'
@@ -137,8 +138,8 @@ page.__opens = 0
 
 createRoot(document.getElementById('root')!).render(createElement('div', null,
   createElement(ToggleControl as never, {
+    ...toggleStandardProps,
     useProjection,
-    locked: false,
     sessionId: 'harness-session',
     styles,
     flip: async () => null,

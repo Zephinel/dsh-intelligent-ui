@@ -10,6 +10,7 @@ import { translate, en, zh } from '../src/shared/locales.ts'
 import type { IntelligentUIModeView } from '../src/shared/intelligent-ui.ts'
 import { templates } from '../test/browser/harness/style-fixtures.ts'
 import { useTheme } from '../test/browser/harness/theme-prop.ts'
+import { toggleStandardProps } from '../test/support/toggle-harness.ts'
 import '../src/client/index.css'
 import 'katex/dist/katex.min.css'
 
@@ -55,7 +56,7 @@ function Shot() {
       clientInstanceId="screenshot-tab" readInput={() => ({ draft: '', draftRev: 0, phase: 'plain', occurrences: [] }) as never}
       focusComposer={() => {}} cancelOnDemand={async () => null} t={t} /></div> : null}
     <div className="shot-input" role="textbox" aria-label="Message">Describe what you need…</div>
-    <div className="shot-toolbar"><ToggleControl useProjection={() => view as never} locked={false} styles={styles} sessionId="e2e-session"
+    <div className="shot-toolbar"><ToggleControl {...toggleStandardProps} useProjection={() => view as never} styles={styles} sessionId="e2e-session"
       flip={async scope => { setView(v => ({ ...v, sessionEnable: scope })); return null }} setStyle={async () => null}
       armOnDemand={async () => null} t={t} /></div>
   </div>

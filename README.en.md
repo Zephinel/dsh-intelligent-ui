@@ -13,7 +13,7 @@
 
 ![Inline UI inside an explanation: an interactive four-stage flow diagram embedded mid-answer](assets/intelligent-ui-readme-inline-en.webp)
 
-> **Current status**: npm `latest` is `@zephinel/dsh-intelligent-ui@0.7.1`: inline UI in explanations by default, standalone pages as editable cards, plus editing, revisions, export and templates. Also listed in awesome-dsh-plugin / dsh-market and Open Plugin Market; see [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md).
+> **Current status**: npm `latest` is `@zephinel/dsh-intelligent-ui@0.7.2`: inline UI in explanations by default, standalone pages as editable cards, plus editing, revisions, export and templates. Also listed in awesome-dsh-plugin / dsh-market and Open Plugin Market; see [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md).
 
 [Install](#install) · [What it looks like](#what-it-looks-like) · [Generate and edit](#generate-and-edit) · [Documentation index](#documentation-index) · [Local development](#getting-the-code-and-local-development)
 
@@ -22,8 +22,8 @@
 **DSH Web** (pick one; restart any running Web process after installing):
 
 ```bash
-# npm 0.7.1: inline UI, turn-tail cards, editing and export (pinned)
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
+# npm 0.7.2: inline UI, turn-tail cards, editing and export (pinned)
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.2
 # or follow the latest commits on GitHub main (needs local build tools and possibly build-script approval)
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 dsh web
@@ -102,7 +102,7 @@ dsh web
 
 Environment: DSH 0.3.0 plugin API (validated on `0.3.0-rc.2`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included in DSH Web 0.3.0). There is no watch server: run `npm run build` and restart DSH after changes.
 
-Current verification: Node tests **887/887** (Host 327, Client 520, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
+Current verification: Node tests **893/893** (Host 327, Client 526, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
 
 ## Contributing
 

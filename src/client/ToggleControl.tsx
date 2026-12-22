@@ -11,10 +11,10 @@
  */
 import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 // Type-only: pull the ui-conversation SlotMap / input seat merge.
-import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
-// Type-only: pull the ui-session standard props (`useProjection`).
+import type { ComposerBlock } from '@deepseek-ai/dsh-client-ui-conversation/client'
+// Type-only: pull the ui-session standard props (`useProjection`, `useSession`).
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import {
   MODE_PROJECTION_KEY,
@@ -42,6 +42,10 @@ import {
 
 /** Business face injected by the plugin registration. */
 export interface ToggleControlInjected {
+  /** Composer block state for the bound Session. */
+  readonly hooks: {
+    readonly composerBlock: HostObservable<ComposerBlock | undefined>
+  }
   /** Session the control is seated in, used to match cross-tab views. */
   readonly sessionId: string
   readonly styles: StyleCatalog
@@ -56,9 +60,9 @@ export interface ToggleControlInjected {
   readonly noteExplicitOpen?: () => void
 }
 
-/** Full props: standard Session kit, the composer's locked owner prop, and the injected commands. */
+/** Full props: the right-control list's standard Session kit and the injected commands. */
 export type ToggleControlProps =
-  & PropsRuntime<'conversation.input.activity'>
+  & PropsRuntime<'conversation.input.right'>
   & InjectFace<ToggleControlInjected>
   & {
     /** DSH locale seat; defaults to English when rendered outside a slot. */
@@ -147,12 +151,18 @@ function StyleIcon(): ReactNode {
 
 /**
  * Render the chip, scope menu, and answer-style panel.
- * @param props - projection hook, composer lock, injected commands, and locale seat.
+ * @param props - projection and Session hooks, injected commands, and locale seat.
  * @returns the control, or null on deployments without the host switch.
  */
 export function ToggleControl({
   useProjection,
-  locked,
+  useSession,
+  useSessions,
+  useConversation,
+  useInput,
+  inputActions,
+  useWorkspaces,
+  useComposerBlock,
   sessionId,
   styles,
   styleActions,
@@ -165,6 +175,45 @@ export function ToggleControl({
 }: ToggleControlProps): ReactNode {
   const readMode = useProjection as unknown as ModeProjectionReader
   const projected = readMode(MODE_PROJECTION_KEY)
+  // Select only the lock primitives so draft edits and other unrelated
+  // snapshot fields do not re-render the chip.
+  const removed = useSession(snapshot => snapshot.removed) === true
+  const blank = useSession(snapshot => snapshot.blank) === true
+  const awaitingFirstTurn = useSession(snapshot => snapshot.awaitingFirstTurn) === true
+  const running = useSession(snapshot => snapshot.running) === true
+  const promptAttempted = useSession(snapshot => snapshot.promptAttempted) === true
+  const openState = useSession(snapshot => snapshot.openState)
+  const summaryBlank = useSessions(snapshot => snapshot.byId[sessionId]?.blank === true) === true
+  const summaryHasCwd = useSessions(snapshot => {
+    const cwd = snapshot.byId[sessionId]?.cwd
+    return cwd !== undefined && cwd !== ''
+  }) === true
+  const conversationDefined = useConversation(snapshot => snapshot !== undefined) === true
+  const conversationActive = useConversation(snapshot =>
+    snapshot !== undefined && snapshot.activeTargets.size > 0) === true
+  const workspaceBound = useWorkspaces(snapshot =>
+    snapshot.items.some(item => item.sessionIds.includes(sessionId))) === true
+  const workspacePending = useWorkspaces(snapshot => snapshot.phase !== 'ready') === true
+  const inputAvailable = useInput(snapshot => snapshot !== undefined) === true
+  const blockRaised = useComposerBlock(block => block !== undefined) === true
+  // This additive list seat has no owner props. Reconstruct the composer lock
+  // the activity seat used to supply: removed/inert/not-live Sessions and
+  // raised composer blocks all disable the chip.
+  const shellActive = conversationDefined && (
+    conversationActive
+    || (!blank && !awaitingFirstTurn)
+    || running
+  )
+  const shellBlank = !conversationDefined || (!shellActive && !promptAttempted)
+  const hero = sessionId === undefined
+    || (shellBlank && (openState === 'open' || summaryBlank))
+  const workspaceResolving = workspacePending && summaryHasCwd
+  // DSH's pending hero pick is local React state in ConversationContent and is
+  // not exposed through standard props, so it cannot unlock this chip before
+  // the workspace list/cwd reflects the binding (see docs/limitations.md).
+  const inert = sessionId === undefined || (hero && !workspaceBound && !workspaceResolving)
+  const live = inputAvailable && inputActions !== undefined
+  const locked = removed || inert || !live || blockRaised
   const synced = useSyncExternalStore(subscribeSyncedMode, readSyncedMode, readSyncedMode)
   const view = effectiveView(projected, synced, sessionId)
   const [open, setOpen] = useState(false)

@@ -4,7 +4,7 @@
  * A completed Turn that called the host tool `render_ui` gets one interactive
  * card at its end (the Chat's turn-tail list), and the call's own Tool row
  * becomes a compact process line instead of exposing the raw program. The
- * composer's `conversation.input.activity` seat carries the per-session on/off
+ * composer's `conversation.input.right` list seat carries the per-session on/off
  * switch that gates the tool and its prompt, and the Plugin detail page carries
  * the deployment-wide free-composition preference.
  *
@@ -311,11 +311,13 @@ export function apply(ctx: ClientContext): void {
   ))
   // Composer controls: one explicit scope/style command per action; the host
   // projection `intelligent-ui` owns the settled state and the pending fold.
-  ctx.slots.inject('conversation.input.activity', () => ctx.slots.register({
-    name: 'conversation.input.activity',
+  ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
+    name: 'conversation.input.right',
+    id: 'intelligent-ui.toggle',
     locale: NS,
     inject: (sessionId: SessionId): ToggleControlInjected => {
       return {
+        hooks: { composerBlock: ctx.conversation.blocks.storeFor(sessionId) },
         sessionId,
         styles: styleCatalog,
         styleActions,

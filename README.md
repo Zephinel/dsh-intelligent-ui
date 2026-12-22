@@ -13,7 +13,7 @@
 
 ![正文内嵌 UI：解释 Agent Harness 与 Model 的分工，中间直接嵌一个可交互的四阶段流程图](assets/intelligent-ui-readme-inline-zh.webp)
 
-> **当前状态**：npm `latest` 为 `@zephinel/dsh-intelligent-ui@0.7.1`：解释类回答默认正文内嵌 UI，独立页面以可编辑卡片交付，并含编辑、修订、导出与模板。已收录于 awesome-dsh-plugin / dsh-market、Open Plugin Market 等社区市场，版本变更见 [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md)。
+> **当前状态**：npm `latest` 为 `@zephinel/dsh-intelligent-ui@0.7.2`：解释类回答默认正文内嵌 UI，独立页面以可编辑卡片交付，并含编辑、修订、导出与模板。已收录于 awesome-dsh-plugin / dsh-market、Open Plugin Market 等社区市场，版本变更见 [CHANGELOG](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/CHANGELOG.md)。
 
 [安装](#安装) · [效果](#效果) · [生成与编辑](#生成与编辑) · [文档索引](#文档索引) · [本地开发](#获取代码与本地开发)
 
@@ -22,8 +22,8 @@
 **DSH Web**（二选一，安装后若已有 Web 进程请重启）：
 
 ```bash
-# npm 0.7.1：正文内嵌 UI、轮末卡片、编辑与导出（固定版本）
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
+# npm 0.7.2：正文内嵌 UI、轮末卡片、编辑与导出（固定版本）
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.2
 # 或跟随 GitHub main 的最新提交（需本地构建工具，首次可能提示允许 build scripts）
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 dsh web
@@ -102,7 +102,7 @@ dsh web
 
 环境要求：DSH 0.3.0 插件接口（验证于 `0.3.0-rc.2`；正文内嵌需要 `0.2.2-rc.2+` 的 `conversation.chat.markdown.fence` 插槽）、Node 24（含 npm）与 pnpm、Git；浏览器端依赖 `@deepseek-ai/dsh-client-locale` 与主题服务 `@deepseek-ai/dsh-client-ui-theme`（DSH Web 0.3.0 默认包含）。无独立 watch 服务，改动后运行 `npm run build` 并重启 DSH。
 
-当前验证：Node 测试 **887/887**（Host 327、Client 520、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
+当前验证：Node 测试 **893/893**（Host 327、Client 526、packaging 40）；浏览器 **12/12** 套件通过，其中 Artifact 区块编辑套件 **944** 条检查、嵌套编辑渲染套件 **75** 条检查、图片导出 **76** 条断言。完整命令与历史记录见[开发与部署](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.md#开发)与[验证记录](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.md)。
 
 ## 贡献
 

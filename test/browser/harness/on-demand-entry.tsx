@@ -7,6 +7,7 @@ import { translate, en, zh } from '../../../src/shared/locales.ts'
 import { useTheme } from './theme-prop.ts'
 import type { IntelligentUIModeView } from '../../../src/shared/intelligent-ui.ts'
 import { templates } from './style-fixtures.ts'
+import { toggleInputActions, toggleStandardProps } from '../../support/toggle-harness.ts'
 
 const base: IntelligentUIModeView = {
   sessionEnable: 'on', sessionStyle: 'inherit', globalEnabled: true, globalStyle: 'auto', enabled: true, style: 'auto', pending: false, onDemand: null,
@@ -56,6 +57,7 @@ const readEditor = () => {
 }
 w.__draft = (text: string) => { editor().textContent = text; readEditor(); update() }
 const inputActions = {
+  ...toggleInputActions,
   captureInsertion: () => ({ start: 0, end: readEditor().draft.length, draftRev: input.draftRev }),
   insertText: (text: string, span: any) => {
     const current = readEditor()
@@ -67,6 +69,7 @@ const inputActions = {
   submit: () => { w.__submits++ },
 }
 let savedTemplates = structuredClone(templates)
+const composerBlockStore = { getSnapshot: () => undefined, subscribe: () => () => {} }
 const replay = sessionStorage.getItem('iui-free-replay')
 if (replay !== null) {
   const stored = JSON.parse(replay)
@@ -104,10 +107,13 @@ apply({
   effect: (fn: () => void) => fn(),
   sessions: { binding: () => binding },
   uiConversation: { binding: () => ({ target: () => chat }) },
-  conversation: { input: { for: (ctx: object) => {
-    if (ctx !== binding.ctx) throw Error('Wrong session scope')
-    return { state: { getSnapshot: readEditor }, focus: () => { w.__focuses++; editor().focus() } }
-  } } },
+  conversation: {
+    input: { for: (ctx: object) => {
+      if (ctx !== binding.ctx) throw Error('Wrong session scope')
+      return { state: { getSnapshot: readEditor }, focus: () => { w.__focuses++; editor().focus() } }
+    } },
+    blocks: { storeFor: () => composerBlockStore },
+  },
   remote: { commands: { execute: async (sessionId: string, command: string, attachments: unknown[]) => {
     w.__calls.push({ sessionId, command, attachments })
     if (w.__delay) await new Promise<void>(resolve => { w.__settle = resolve })
@@ -121,9 +127,15 @@ apply({
 function Seat({ name, ...props }: { name: string; [key: string]: any }): ReactElement {
   const { definition, Component } = seats.get(name)!
   const injected = definition.inject('e2e-session')
+  const { hooks = {}, ...injectedProps } = injected
+  const hookProps = Object.fromEntries(Object.entries(hooks).map(([name, source]: [string, any]) => [
+    `use${name[0].toUpperCase()}${name.slice(1)}`,
+    (selector: (snapshot: unknown) => unknown) => selector(source.getSnapshot()),
+  ]))
   const t = translate(w.__lang === 'zh' ? zh : en)
   return createElement(Component, {
-    ...props, ...injected, t,
+    ...toggleStandardProps,
+    ...props, ...injectedProps, ...hookProps, t,
     useTheme,
     useProjection: () => view,
     useInput: (selector: (state: typeof input) => unknown) => selector(input),
@@ -140,7 +152,7 @@ function Harness(): ReactElement {
     <div data-composer-card>
       <div data-composer-overlay><Seat name="conversation.input.overlay" /></div>
       <div contentEditable suppressContentEditableWarning role="textbox" aria-label="Message" onInput={() => { readEditor(); update() }} />
-      <div className="toolbar"><Seat name="conversation.input.activity" locked={false} /></div>
+      <div className="toolbar"><Seat name="conversation.input.right" /></div>
     </div>
   </>
 }

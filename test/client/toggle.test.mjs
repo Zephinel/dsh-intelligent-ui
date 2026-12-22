@@ -11,12 +11,9 @@
  */
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { build } from 'esbuild'
 import {
   effectiveView,
   enableCommand,
@@ -31,31 +28,30 @@ import {
 } from '../../src/client/commands.ts'
 import { createStyleCatalog } from '../../src/client/styles.ts'
 import { translate, zh } from '../../src/shared/locales.ts'
+import { bundleForNode } from '../support/bundle.mjs'
+import {
+  conversationSnapshot,
+  inputSnapshot,
+  sessionSnapshot,
+  sessionsSnapshot,
+  toggleInputActions,
+  workspacesSnapshot,
+} from '../support/toggle-harness.ts'
 
 const root = join(import.meta.dirname, '..', '..')
-const outDir = join(import.meta.dirname, '.tmp-toggle')
-await mkdir(outDir, { recursive: true })
-const outfile = join(outDir, 'toggle-control.mjs')
-await build({
-  entryPoints: [join(root, 'src/client/ToggleControl.tsx')],
-  outfile,
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  jsx: 'automatic',
-  target: 'node22',
-  external: ['react', 'react/jsx-runtime', 'react-dom', 'maplibre-gl', 'lucide-react', 'lucide-react/*', 'katex'],
-  plugins: [{ name: 'stub-css', setup(api) {
-    api.onResolve({ filter: /\.css$/ }, () => ({ path: 'css', namespace: 'stub-css' }))
-    api.onLoad({ filter: /.*/, namespace: 'stub-css' }, () => ({ contents: '', loader: 'js' }))
-  } }],
-  logLevel: 'silent',
+const { module: { ToggleControl }, cleanup } = await bundleForNode({
+  entry: join(root, 'src/client/ToggleControl.tsx'),
+  tempDir: join(import.meta.dirname, '.tmp-toggle'),
+  outfile: 'toggle-control.mjs',
+  buildOptions: {
+    external: ['react', 'react/jsx-runtime', 'react-dom', 'maplibre-gl', 'lucide-react', 'lucide-react/*', 'katex'],
+    plugins: [{ name: 'stub-css', setup(api) {
+      api.onResolve({ filter: /\.css$/ }, () => ({ path: 'css', namespace: 'stub-css' }))
+      api.onLoad({ filter: /.*/, namespace: 'stub-css' }, () => ({ contents: '', loader: 'js' }))
+    } }],
+  },
 })
-const { ToggleControl } = await import(pathToFileURL(outfile).href)
-
-after(async () => {
-  await rm(outDir, { recursive: true, force: true })
-})
+after(cleanup)
 
 /** One projection view with sensible defaults. */
 const view = (overrides = {}) => ({
@@ -72,19 +68,44 @@ const view = (overrides = {}) => ({
 /**
  * Server-render the control for one projection view.
  * @param {import('../../src/shared/intelligent-ui.ts').IntelligentUIModeView | undefined} projection
- * @param {{ locked?: boolean, sessionId?: string, flip?: (scope: string) => Promise<string | null>, setStyle?: (style: string) => Promise<string | null>, t?: (key: string, params?: Record<string, string | number>) => string }} [options]
+ * @param {{
+ *   session?: Record<string, unknown>,
+ *   sessions?: Record<string, unknown>,
+ *   conversation?: Record<string, unknown>,
+ *   workspaces?: Record<string, unknown>,
+ *   input?: unknown,
+ *   inputActions?: unknown,
+ *   composerBlock?: unknown,
+ *   sessionId?: string,
+ *   flip?: (scope: string) => Promise<string | null>,
+ *   setStyle?: (style: string) => Promise<string | null>,
+ *   t?: (key: string, params?: Record<string, string | number>) => string,
+ * }} [options]
  * @returns {{ html: string, projectionKeys: string[] }}
  */
 function render(projection, options = {}) {
   resetSyncedMode()
   const projectionKeys = []
+  const session = sessionSnapshot(options.session)
+  const sessions = options.sessions ?? sessionsSnapshot
+  const conversation = options.conversation ?? conversationSnapshot
+  const workspaces = workspacesSnapshot(options.workspaces)
+  const input = 'input' in options ? options.input : inputSnapshot
+  const inputActions = 'inputActions' in options ? options.inputActions : toggleInputActions
+  const composerBlock = 'composerBlock' in options ? options.composerBlock : undefined
   const html = renderToStaticMarkup(createElement(ToggleControl, {
     useProjection: (key) => {
       projectionKeys.push(key)
       return projection
     },
+    useSession: (selector) => selector(session),
+    useSessions: (selector) => selector(sessions),
+    useConversation: (selector) => selector(conversation),
+    useWorkspaces: (selector) => selector(workspaces),
+    useInput: (selector) => selector(input),
+    inputActions,
+    useComposerBlock: (selector) => selector(composerBlock),
     styles: createStyleCatalog(),
-    locked: options.locked ?? false,
     sessionId: options.sessionId ?? 'session-1',
     flip: options.flip ?? (async () => null),
     setStyle: options.setStyle ?? (async () => null),
@@ -155,11 +176,69 @@ test('pending disables the chip and reports the pending state', () => {
   }
 })
 
-test('a locked composer disables the chip without changing its state', () => {
-  const { html } = render(view({ sessionEnable: 'inherit' }), { locked: true })
+test('a removed session disables the chip without changing its state', () => {
+  const { html } = render(view({ sessionEnable: 'inherit' }), {
+    session: sessionSnapshot({ removed: true }),
+  })
   assert.match(html, /data-state="inherit"/)
   assert.match(html, />UI: Follow global · global on</)
   assert.match(html, /disabled=""/)
+})
+
+test('a raised composer block disables the chip without changing its state', () => {
+  const { html } = render(view({ sessionEnable: 'inherit' }), {
+    composerBlock: { reason: 'Read-only viewer' },
+  })
+  assert.match(html, /data-state="inherit"/)
+  assert.match(html, />UI: Follow global · global on</)
+  assert.match(html, /disabled=""/)
+})
+
+test('a missing live input disables the chip without changing its state', () => {
+  for (const options of [{ input: undefined }, { inputActions: undefined }]) {
+    const { html } = render(view({ sessionEnable: 'inherit' }), options)
+    assert.match(html, /data-state="inherit"/)
+    assert.match(html, />UI: Follow global · global on</)
+    assert.match(html, /disabled=""/)
+  }
+})
+
+test('a hero without a workspace binding disables the chip', () => {
+  const { html } = render(view({ sessionEnable: 'inherit' }), {
+    session: sessionSnapshot({ blank: true }),
+    sessions: { byId: { 'session-1': { blank: true, cwd: '/workspace/gone' } } },
+    workspaces: workspacesSnapshot({ items: [], phase: 'ready' }),
+  })
+  assert.match(html, /data-state="inherit"/)
+  assert.match(html, /disabled=""/)
+})
+
+test('a hero keeps the chip enabled once a workspace is bound or still resolving', () => {
+  for (const options of [
+    {
+      session: sessionSnapshot({ blank: true }),
+      sessions: { byId: { 'session-1': { blank: true, cwd: '/workspace/demo' } } },
+      workspaces: workspacesSnapshot({ items: [{ sessionIds: ['session-1'] }], phase: 'ready' }),
+    },
+    {
+      session: sessionSnapshot({ blank: true }),
+      sessions: { byId: { 'session-1': { blank: true, cwd: '/workspace/demo' } } },
+      workspaces: workspacesSnapshot({ items: [], phase: 'pending' }),
+    },
+  ]) {
+    const { html } = render(view({ sessionEnable: 'inherit' }), options)
+    assert.match(html, /data-state="inherit"/)
+    assert.doesNotMatch(html, /disabled=""/)
+  }
+})
+
+test('an active session without a workspace stays enabled', () => {
+  const { html } = render(view({ sessionEnable: 'inherit' }), {
+    session: sessionSnapshot(),
+    workspaces: workspacesSnapshot({ items: [], phase: 'ready' }),
+  })
+  assert.match(html, /data-state="inherit"/)
+  assert.doesNotMatch(html, /disabled=""/)
 })
 
 test('the command helpers spell the host command for every value', () => {

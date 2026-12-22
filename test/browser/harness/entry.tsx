@@ -4,6 +4,7 @@ import { ToggleControl } from '../../../src/client/ToggleControl.tsx'
 import { createStyleCatalog } from '../../../src/client/styles.ts'
 import { templates } from './style-fixtures.ts'
 import type { IntelligentUIModeView } from '../../../src/shared/intelligent-ui.ts'
+import { toggleStandardProps } from '../../support/toggle-harness.ts'
 
 const base: IntelligentUIModeView = {
   sessionEnable: 'inherit',
@@ -35,8 +36,8 @@ function Harness(): ReactElement {
     setView(enabled ? base : { ...base, sessionEnable: 'off', globalEnabled: false, enabled: false })
   }
   return createElement(ToggleControl, {
+    ...toggleStandardProps,
     useProjection: () => view,
-    locked: false,
     styles,
     sessionId: 'e2e-session',
     flip: async (scope: string) => { calls.push(`enable:${scope}`); return null },

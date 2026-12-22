@@ -186,8 +186,8 @@
 }
 
 /*
- * Composer scope chip, seated in `conversation.input.activity` beside the model
- * selector. Geometry mirrors the sibling permission chip (28px tall, transparent
+ * Composer scope chip, seated in the `conversation.input.right` list before
+ * the model selector. Geometry mirrors the sibling permission chip (28px tall, transparent
  * until hover) because the popup itself is the shell's native Menu surface.
  */
 /* Match the native composer controls: radius-sm, 13px/400 label, transparent

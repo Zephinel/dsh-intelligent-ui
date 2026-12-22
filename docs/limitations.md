@@ -68,6 +68,7 @@
 
 ## 运行时状态与可访问性
 
+- Composer 的 UI 开关位于列表插槽 `conversation.input.right`，该插槽不提供 `activity` 原有的 `locked` owner prop；开关的禁用态由标准 Session/Conversation/Input/Workspace hooks 与注入的 composer block store 重建。在空白 hero 里刚选完工作区、新空白 Session 尚未打开的瞬时窗口内，DSH 因本地 `pendingWorkspaceId` 立即解锁 composer，而开关会保持禁用直到工作区列表或 cwd 反映绑定；该本地 React state 不经标准 props 暴露，精确一致需要 DSH 向右侧列表插槽传递锁状态。
 - 运行时状态快照只在浏览器会话内存，刷新即丢失；容量为 24 个 Artifact、每 Artifact 5 个修订快照、单快照 ≤64KiB。首渲染不继承历史状态，只有带 `baseRevisionId` 的新修订才继承；第三方组件内部状态和编辑画布内交互值不保留。
 - 编辑画布支持屏幕阅读器和纯键盘操作，但没有真实 screen-reader/axe 审计；live region 是单个 polite 槽位，快速连续重排会合并播报，指针拖拽只在 drop 时播报。
 - 输入框轨道光晕的 forced-colors/touch 行为由 Chromium CDP 模拟验证；真实 Windows 高对比度、iPad/Safari 和深色主题下的对比度尚未实测。

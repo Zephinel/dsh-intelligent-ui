@@ -68,6 +68,7 @@ This page lists only the **current** boundaries and unverified areas; implemente
 
 ## Runtime state and accessibility
 
+- The composer's UI switch lives in the additive `conversation.input.right` list, which does not receive the `locked` owner prop the `activity` seat had; its disabled state is reconstructed from the standard Session/Conversation/Input/Workspace hooks and the injected composer-block store. In the transient window after picking a workspace in the empty hero and before the new blank Session opens, DSH unlocks its composer immediately from local `pendingWorkspaceId` state while the switch remains disabled until the workspace list or cwd reflects the binding; that local React state is not exposed through standard props, so exact parity needs DSH to pass lock state to the right list seat.
 - Runtime snapshots are memory-only and lost on refresh; caps are 24 artifacts, 5 revisions per artifact and 64KiB per snapshot. First renders do not inherit history; only a revision with `baseRevisionId` inherits from its base. Third-party internals and edit-canvas interactions are not preserved.
 - The edit canvas supports screen readers and keyboard-only use, but has not had a real screen-reader/axe audit. The live region is a single polite slot, so rapid reorders merge announcements; pointer drag announces only on drop.
 - Input-orbit forced-colors/touch behavior is validated through Chromium CDP emulation only; real Windows High Contrast, iPad/Safari and dark-theme contrast are unmeasured.

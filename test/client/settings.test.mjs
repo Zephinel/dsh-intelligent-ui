@@ -11,36 +11,22 @@
  */
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { build } from 'esbuild'
 import { createStyleCatalog } from '../../src/client/styles.ts'
 import { template } from '../host/style-fixtures.mjs'
 import { translate, zh } from '../../src/shared/locales.ts'
+import { bundleForNode } from '../support/bundle.mjs'
 
 const root = join(import.meta.dirname, '..', '..')
-const outDir = join(import.meta.dirname, '.tmp-settings')
-await mkdir(outDir, { recursive: true })
-const outfile = join(outDir, 'settings-page.mjs')
-await build({
-  entryPoints: [join(root, 'src/client/SettingsPage.tsx')],
-  outfile,
-  bundle: true,
-  format: 'esm',
-  platform: 'node',
-  jsx: 'automatic',
-  target: 'node22',
-  external: ['react', 'react-dom'],
-  logLevel: 'silent',
+const { module: { SettingsPage }, cleanup } = await bundleForNode({
+  entry: join(root, 'src/client/SettingsPage.tsx'),
+  tempDir: join(import.meta.dirname, '.tmp-settings'),
+  outfile: 'settings-page.mjs',
+  buildOptions: { external: ['react', 'react-dom'] },
 })
-const { SettingsPage } = await import(pathToFileURL(outfile).href)
-
-after(async () => {
-  await rm(outDir, { recursive: true, force: true })
-})
+after(cleanup)
 
 /** Build one fake Host config form around a fixed snapshot. */
 function form(overrides = {}) {

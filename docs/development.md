@@ -24,8 +24,8 @@ dsh --version    # 已验证：0.3.0-rc.2；内嵌 UI 需要 0.2.2-rc.2+ 的 fen
 从 npm 或 GitHub 安装 bundle（推荐）：
 
 ```bash
-# npm 0.7.1：正文内嵌 UI 与轮末卡片（含编辑、导出与模板；固定版本）
-dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.1
+# npm 0.7.2：正文内嵌 UI 与轮末卡片（含编辑、导出与模板；固定版本）
+dsh plugin --profile web add @zephinel/dsh-intelligent-ui@0.7.2
 # 或跟随 GitHub main 的最新提交（需构建工具链）
 dsh plugin --profile web add github:Zephinel/dsh-intelligent-ui
 # 重启承载 Web UI 的 DSH 进程（前台 `dsh web`：Ctrl+C 后重新运行；
@@ -261,13 +261,13 @@ git push origin v<version>
 
 `publish.yml` 会拒绝 tag 说明不含 `Release-Verification: PASS` 的推送；该行是流程记录，不是独立性的密码学证明。
 
-7. 在 GitHub 创建 Release 页面，标题写 `<version> — YYYY-MM-DD`（例如 `0.7.1 — 2026-12-17`），正文可复用 `release-notes/<version>.md` 的 Highlights；npm publish 由 tag 触发，Release 页面需单独创建。发布后由**新的**独立 subagent 只读复核 registry、tag、Release、tag 固定的 notes 与 `npm run check:published-install`（该检查会下载已发布 tarball，扫描 README 对与随包 integration 的安装命令）；结论写入验证记录。
+7. 在 GitHub 创建 Release 页面，标题写 `<version> — YYYY-MM-DD`（例如 `0.7.2 — 2026-12-22`），正文可复用 `release-notes/<version>.md` 的 Highlights；npm publish 由 tag 触发，Release 页面需单独创建。发布后由**新的**独立 subagent 只读复核 registry、tag、Release、tag 固定的 notes 与 `npm run check:published-install`（该检查会下载已发布 tarball，扫描 README 对与随包 integration 的安装命令）；结论写入验证记录。
 
 > 发布操作由主 Agent 执行，验证由独立 subagent 执行；主 Agent 不得用自测结果替代 verifier 的 PASS，也不得在 PASS 前打 tag 或宣布发布。
 
 `.github/workflows/publish.yml` 会拒绝 tag 与 `package.json` 版本不一致的推送，先跑 `npm run check` 与 `npm run pack:check`、校验 `CHANGELOG.md` 存在当前版本段、`release-notes/<version>.md` 有已审核的 `## Highlights`，且 tag 提交正文的审批哈希与 notes 内容一致、tag 说明含 `Release-Verification: PASS` 记录，再用 OIDC + `--provenance` 发布到 npm，发布后自动核对 registry 版本与 `latest` dist-tag（直接轮询 registry 端点，最多等待 10 分钟以覆盖传播延迟）；不需要 `NODE_AUTH_TOKEN`。`npm run check:release` 仍未接入发布 workflow（Linux runner 行为待验证），发版前请在本地跑一次。
 
-> 版本号约定：正式版使用稳定 semver（如 `0.7.1`，tag `v0.7.1`），GitHub Release 标题带日期；CHANGELOG 段日期与 GitHub Release 标题使用 **UTC 发布日期**（仅历史版本 `0.1.0-26-10-21` 的后缀沿用当时本地日期，属例外）。历史版本使用 `<semver>-YY-MM-DD` 形式（如 `0.3.0-26-10-22`）；该后缀在 semver 中是 prerelease，只用于当时的预发布版本。早期 `0.0.0-stage`（npm 预演）与 `0.1.0-26-10-20` 在 tag/GitHub Release 流程建立前发布，没有对应 tag 与 Release；其余已发布版本均有 tag 与 GitHub Release。
+> 版本号约定：正式版使用稳定 semver（如 `0.7.2`，tag `v0.7.2`），GitHub Release 标题带日期；CHANGELOG 段日期与 GitHub Release 标题使用 **UTC 发布日期**（仅历史版本 `0.1.0-26-10-21` 的后缀沿用当时本地日期，属例外）。历史版本使用 `<semver>-YY-MM-DD` 形式（如 `0.3.0-26-10-22`）；该后缀在 semver 中是 prerelease，只用于当时的预发布版本。早期 `0.0.0-stage`（npm 预演）与 `0.1.0-26-10-20` 在 tag/GitHub Release 流程建立前发布，没有对应 tag 与 Release；其余已发布版本均有 tag 与 GitHub Release。
 
 > 旧的 granular token 直接发布方式将在 2027-01 移除；这个流程不依赖长期 token。
 

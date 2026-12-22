@@ -25,7 +25,7 @@ export interface StylePanelProps {
   readonly styles: StyleCatalog
   readonly templates: readonly StyleTemplate[]
   readonly actions?: StyleActions
-  /** False only when the surface itself is unavailable or the composer is locked. */
+  /** False when the composer is unavailable or the plugin is disabled. */
   readonly disabled: boolean
   readonly error: string | null
   readonly value: StylePreference
