@@ -2,11 +2,12 @@
  * Auto-fit the chat content width while the Artifact edit panel is docked.
  *
  * The DSH shell sizes the conversation content with the CSS variable
- * `--dsh-chat-content-width` (default 748px) and the right-side edit panel is
- * docked with `width: clamp(272px, (100vw - content)/2 + 16px, 360px)`. When a
- * user drags the content wider, that panel overlaps the content. This module
- * computes a narrower content width that leaves room for the docked panel plus a
- * breathing gap, and temporarily overrides the variable while editing.
+ * `--dsh-chat-content-width` (derived from the conversation column and the
+ * user's width preference) and the right-side edit panel is docked with
+ * `width: clamp(272px, (100vw - content)/2 + 16px, 360px)`. When a user drags
+ * the content wider, that panel overlaps the content. This module computes a
+ * narrower content width that leaves room for the docked panel plus a breathing
+ * gap, and temporarily overrides the variable while editing.
  *
  * Pure math lives in `fitChatContentWidth`; `applyEditChatContentWidth` owns the
  * DOM override and restores the shell's inline value on exit. The user's width
@@ -20,7 +21,7 @@ export const EDIT_PANEL_MEDIA_QUERY = '(min-width: 1180px)'
 export const CHAT_CONTENT_SELECTOR = '[data-conversation-content][data-conversation-region="chat"]'
 /** CSS custom property the shell reads for the chat content width. */
 export const CHAT_CONTENT_WIDTH_VAR = '--dsh-chat-content-width'
-/** Default content width when the variable is unset (mirrors the shell CSS). */
+/** Conservative bootstrap width used only when the live probe cannot resolve a width. */
 export const DEFAULT_CHAT_CONTENT_WIDTH = 748
 /** Floating desktop panel's inset from the viewport's right edge (matches CSS). */
 export const EDIT_PANEL_RIGHT_INSET = 12
@@ -236,11 +237,20 @@ function preferredContentWidth(win: Window, doc: Document, element: HTMLElement)
   return measuredContentWidth(doc, element)
 }
 
-/** Read the user's shell width preference written on the content parent. */
+/**
+ * Read the user's shell width preference.
+ *
+ * DSH 0.4 writes `--dsh-chat-user-width` on the conversation content element
+ * itself; older hosts wrote it on the parent. Prefer the element's own value
+ * and keep the parent as a fallback for those hosts.
+ */
 function userWidthPreference(element: HTMLElement): number | undefined {
-  const value = element.parentElement?.style.getPropertyValue('--dsh-chat-user-width').trim() ?? ''
-  const parsed = Number.parseFloat(value)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
+  for (const candidate of [element, element.parentElement]) {
+    const value = candidate?.style.getPropertyValue('--dsh-chat-user-width').trim() ?? ''
+    const parsed = Number.parseFloat(value)
+    if (Number.isFinite(parsed) && parsed > 0) return parsed
+  }
+  return undefined
 }
 
 /**
@@ -284,6 +294,7 @@ export function applyEditChatContentWidth(win: Window = window, doc: Document = 
   const composer = element.querySelector<HTMLElement>(COMPOSER_CARD_SELECTOR) ?? doc.querySelector<HTMLElement>(COMPOSER_CARD_SELECTOR)
   const savedComposerMaxWidth = composer?.style.getPropertyValue('max-width') ?? ''
   const mountWidth = preferredContentWidth(win, doc, element)
+  let lastSeenUserWidth = element.style.getPropertyValue('--dsh-chat-user-width')
   const reduceMotion = (): boolean => win.matchMedia('(prefers-reduced-motion: reduce)').matches
   let current = mountWidth
   let overridden = false
@@ -335,8 +346,11 @@ export function applyEditChatContentWidth(win: Window = window, doc: Document = 
     void Promise.resolve().then(() => { writing = false })
   }
 
-  /** Current shell preference (parent custom property) or the mount-time width. */
-  const baseWidth = (): number => userWidthPreference(element) ?? mountWidth
+  /** Current shell preference (element or parent custom property) or the mount-time width. */
+  const baseWidth = (): number => {
+    lastSeenUserWidth = element.style.getPropertyValue('--dsh-chat-user-width')
+    return userWidthPreference(element) ?? mountWidth
+  }
 
   /** Fitted panel/content pair for the current viewport and user preference. */
   const fit = (): ChatPanelFit => {
@@ -431,9 +445,15 @@ export function applyEditChatContentWidth(win: Window = window, doc: Document = 
 
   const observer = typeof MutationObserver === 'undefined' ? null : new MutationObserver(records => {
     if (writing) return
-    // Ignore our own inline writes (they match lastInline); parent style changes
-    // (user width-handle drags) still trigger a refit.
-    const ownWriteOnly = records.every(record => record.target === element && element.style.getPropertyValue(CHAT_CONTENT_WIDTH_VAR) === lastInline)
+    // Ignore our own inline writes (content width matches lastInline and the
+    // user preference is unchanged). A DSH 0.4 width-handle drag writes
+    // --dsh-chat-user-width on this same element, so it must also compare that
+    // token; parent style writes are never own writes.
+    const ownWriteOnly = records.every(record =>
+      record.target === element
+      && element.style.getPropertyValue(CHAT_CONTENT_WIDTH_VAR) === lastInline
+      && element.style.getPropertyValue('--dsh-chat-user-width') === lastSeenUserWidth
+    )
     if (ownWriteOnly) return
     refit()
   })

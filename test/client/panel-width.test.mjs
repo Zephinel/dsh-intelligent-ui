@@ -235,3 +235,76 @@ test('adaptive panel width prevents overlap on narrow laptop columns', () => {
   assert.equal(wide.adaptive, false)
   noOverlap(wide, 1512, 280, 1232)
 })
+
+test('reads the user width from the content element and refits when it changes there', async () => {
+  const previousObserver = globalThis.MutationObserver
+  let observeCallback = null
+  globalThis.MutationObserver = class {
+    constructor(callback) { observeCallback = callback }
+    observe() {}
+    disconnect() {}
+  }
+  try {
+    const makeStyle = () => {
+      const values = new Map()
+      return {
+        getPropertyValue(name) { return values.get(name) ?? '' },
+        getPropertyPriority() { return '' },
+        setProperty(name, value) { values.set(name, String(value)) },
+        removeProperty(name) { values.delete(name) },
+      }
+    }
+    const frames = []
+    let frameId = 0
+    let now = 0
+    const elementStyle = makeStyle()
+    const parentStyle = makeStyle()
+    const element = {
+      style: elementStyle,
+      parentElement: { style: parentStyle },
+      querySelector: () => null,
+      getBoundingClientRect: () => ({ left: 0, width: 2000, top: 0, height: 0 }),
+    }
+    // DSH 0.4 publishes the preference on the content element itself while the
+    // resolved content width comes from the adaptive column axis.
+    elementStyle.setProperty('--dsh-chat-user-width', '1600px')
+    const win = {
+      innerWidth: 2000,
+      getComputedStyle: () => ({ getPropertyValue: () => '900px' }),
+      matchMedia: query => ({ matches: query.includes('prefers-reduced-motion') ? false : true }),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      cancelAnimationFrame: id => {
+        const index = frames.findIndex(entry => entry.id === id)
+        if (index >= 0) frames.splice(index, 1)
+      },
+      requestAnimationFrame: callback => {
+        frameId += 1
+        frames.push({ id: frameId, callback })
+        return frameId
+      },
+      performance: { now: () => now },
+    }
+    const rootStyle = makeStyle()
+    const doc = { querySelector: () => element, documentElement: { style: rootStyle } }
+    const controller = applyEditChatContentWidth(win, doc)
+    const runFrame = at => {
+      now = at
+      const pending = frames.splice(0)
+      for (const entry of pending) entry.callback(now)
+    }
+    const widthNow = () => Number.parseFloat(elementStyle.getPropertyValue('--dsh-chat-content-width'))
+    runFrame(0)
+    runFrame(CONTENT_WIDTH_ANIMATION_MS)
+    assert.ok(Math.abs(widthNow() - 1208) < 0.5, 'opening uses the element-local preference 1600px')
+
+    await Promise.resolve()
+    elementStyle.setProperty('--dsh-chat-user-width', '900px')
+    observeCallback([{ target: element }])
+    runFrame(CONTENT_WIDTH_ANIMATION_MS * 2)
+    assert.ok(Math.abs(widthNow() - 900) < 0.5, 'refits after a width-handle drag on the content element')
+    controller.dispose()
+  } finally {
+    globalThis.MutationObserver = previousObserver
+  }
+})

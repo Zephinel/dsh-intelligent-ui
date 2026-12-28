@@ -1385,3 +1385,10 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 - **范围**：本地图片读取改用 `workspaceFiles` 的显式 `WorkspaceLocation { path, hostId? }`（相对路径按会话工作目录解析，远程执行主机携带 `hostId`）；客户端注入键改为 `remote:commands` / `remote:workspaceFiles`；`engines.dsh` 声明 `^0.4.0-rc.1`。新增 `test/client/image-location.test.mjs` 与 `image-source` 契约断言。复审后修复 export/artifact-edit 浏览器 harness 的 `locate` 缺失、旧注入键与旧 RPC 签名，补齐路径/host 边界测试。
 - **门禁（2026-12-28，Node v24.24.0，DSH 0.4.0-rc.1）**：`npm run check` 通过；Node **907/907** = Host **327** + Client **540** + packaging **40**；`tsc --noEmit` 通过；构建 host **904.3 kB**、client **4.21 MB**（js 3.97 / CSS 249.3 kB）；pack **71** 文件，非构建 **3,911,690** 字节；`artifact-edit` **944 checks**、`nested-edit-renderer` **75**、图片导出 **76** 条断言。
 - **范围边界**：浏览器完整 **12/12** 套件记录沿用 0.7.2 的 DSH 0.3.0（未在 0.4.0-rc.1 重跑）；兼容修复后重跑受影响的 `artifact-edit`（944 checks）与 `export-image`（76 条断言）并通过。真实 GUI 的工作区本地图片读取仍需在 0.4.0-rc.1 上人工复验。
+
+## 2026-12-28 — DSH 0.4 宽度契约复审修复
+
+- **修复**：DSH 0.4 在消息列与 composer overlay anchor 内重置 `--dsh-chat-content-width` / `--dsh-composer-card-max-width`。草稿 dock 改为占满 composer card（`width: 100%`），不再读取被重置的变量；编辑面板的 CSS 回退改为保守的 748px 占位（DSH 0.4 的实际默认是列自适应宽度），宽度控制器继续在 `useLayoutEffect` 中于绘制前发布拟合后的 `--dsh-iui-edit-panel-width`。`panel-width.ts` 优先从内容元素自身读取 `--dsh-chat-user-width`（父元素仅作旧版回退），并在 MutationObserver 中同时比较 content width 与 user-width token，使编辑期间的宽度把手拖动真正触发重新拟合。
+- **测试**：`panel-width` 新增“元素自身偏好 + 拖动后重新拟合”回归用例（共 15 条）；`artifact-edit` 浏览器 harness 现在给 composer overlay anchor 加变量重置、在内容元素自身写用户宽度，并新增 draft dock 跟随卡片宽度的断言，**945 checks** 通过。
+- **门禁（2026-12-28，Node v24.24.0，DSH 0.4.0-rc.1）**：`npm run check` 通过；Node **908/908** = Host **327** + Client **541** + packaging **40**；`tsc --noEmit` 通过；构建 host **904.3 kB**、client **4.21 MB**（js 3.97 / CSS 249.2 kB）；pack **71** 文件，非构建 **3,911,690** 字节；`artifact-edit` **945 checks** 通过，完整浏览器 **12/12** 套件记录仍来自 0.7.2 的 DSH 0.3.0（本轮未在 0.4.0 重跑）。
+- **边界**：本轮只重跑了静态 `artifact-edit` harness，未重跑其余浏览器套件；真实 DSH Web 中的编辑宽度仍需重启/重载后人工确认。

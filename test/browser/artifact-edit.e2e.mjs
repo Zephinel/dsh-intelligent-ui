@@ -191,7 +191,7 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
    another slot entry (the feedback probe) precedes the bands. A strip that stays
    outside the card band therefore paints over the text area; the bands must put
    the anchor back into flow themselves. */
-[data-composer-overlay] { height:0; position:absolute; inset:0 0 auto; }
+[data-composer-overlay] { height:0; position:absolute; inset:0 0 auto; --dsh-chat-content-width:initial; --dsh-composer-card-max-width:initial; }
 [data-slot="conversation.input.overlay"] { display:contents; }
 [data-composer-draft] { min-height:20px; padding:0 12px; white-space:pre-wrap; color:var(--dsw-alias-label-secondary); font-size:13px; }
 [data-composer-chips] { display:flex; gap:6px; padding:0 12px; }
@@ -349,6 +349,17 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
   })()`)
   check(dockGeometry.insideLeft && dockGeometry.insideRight, true, 'draft dock stays within the composer card')
   check(dockGeometry.lineLeft === '12px' && dockGeometry.lineRight === '12px', true, 'divider is inset from both card edges')
+  const dockFollowsCard = await read(`(() => {
+    const card = document.querySelector('[data-composer-card]');
+    const dock = document.querySelector('[data-dsh-iui-edit-draft-switcher]');
+    const previous = card.style.maxWidth;
+    card.style.maxWidth = '900px';
+    const dockWidth = dock.getBoundingClientRect().width;
+    const cardWidth = card.clientWidth;
+    card.style.maxWidth = previous;
+    return { dockWidth, cardWidth };
+  })()`)
+  check(Math.abs(dockFollowsCard.dockWidth - dockFollowsCard.cardWidth) <= 1, true, 'draft dock follows the composer card width')
   const dockCenter = await read(`(() => {
     const card = document.querySelector('[data-composer-card]');
     const dock = document.querySelector('[data-dsh-iui-edit-draft-switcher]');
@@ -1592,16 +1603,12 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
   // 31. The fitted width follows the shell width preference while editing.
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1800, height: 1000, deviceScaleFactor: 1, mobile: false })
   await read(`(() => {
-    const wrapper = document.createElement('div');
-    wrapper.id = 'e2e-width-wrapper';
-    wrapper.style.setProperty('--dsh-chat-user-width', '1200px');
     const content = document.createElement('div');
     content.setAttribute('data-conversation-content', '');
     content.setAttribute('data-conversation-region', 'chat');
+    content.style.setProperty('--dsh-chat-user-width', '1200px');
     content.style.setProperty('--dsh-chat-content-width', 'var(--dsh-chat-user-width, 748px)');
-    wrapper.appendChild(content);
-    document.body.appendChild(wrapper);
-    window.__widthWrapper = wrapper;
+    document.body.appendChild(content);
     window.__widthContent = content;
   })()`)
   await click('[data-dsh-iui-call-id="nested-call-1"] [data-dsh-iui-edit-entry]')
@@ -1609,13 +1616,13 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
   await wait(`(() => { const w = parseFloat(window.__widthContent.style.getPropertyValue('--dsh-chat-content-width')); return Number.isFinite(w) && w >= 1000 && w <= 1040 })()`, 'dynamic width fitted')
   const firstFit = await read(`parseFloat(window.__widthContent.style.getPropertyValue('--dsh-chat-content-width'))`)
   check(firstFit > 990 && firstFit < 1040, true, 'preference 1200 yields a narrower fitted content width')
-  await read(`window.__widthWrapper.style.setProperty('--dsh-chat-user-width', '900px')`)
+  await read(`window.__widthContent.style.setProperty('--dsh-chat-user-width', '900px')`)
   await wait(`getComputedStyle(window.__widthContent).getPropertyValue('--dsh-chat-content-width').trim() === '900px'`, 'dynamic width follows preference')
   check(await read(`window.__widthContent.style.getPropertyValue('--dsh-chat-content-width') !== '1023px'`), true, 'a smaller preference drops the fitted override')
   await click('[data-dsh-iui-edit-exit]')
   await wait('!document.querySelector("[data-dsh-iui-edit-view]")', 'dynamic width editor closed')
-  check(await read('window.__widthWrapper.style.getPropertyValue("--dsh-chat-user-width")'), '900px', 'user width preference is preserved')
-  await read('window.__widthWrapper.remove()')
+  check(await read('window.__widthContent.style.getPropertyValue("--dsh-chat-user-width")'), '900px', 'user width preference is preserved')
+  await read('window.__widthContent.remove()')
 
   // 32. Block popover stays fully inside the viewport when the anchor scrolls away.
   await read(`window.scrollTo(0, document.documentElement.scrollHeight)`)

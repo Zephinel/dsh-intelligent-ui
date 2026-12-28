@@ -1218,7 +1218,10 @@ export function EditPanel({ t, session, actions, closing = false, onOpenHistory,
   // the shell's inline preference.
   const widthControllerRef = useRef<ChatContentWidthController | null>(null)
   const widthClosingRef = useRef(false)
-  useEffect(() => {
+  // Layout effect: the panel publishes --dsh-iui-edit-panel-width before the
+  // first paint, since DSH 0.4 no longer lets it read --dsh-chat-content-width
+  // inside the transcript message column.
+  useLayoutEffect(() => {
     if (typeof window === 'undefined') return
     const controller = applyEditChatContentWidth()
     widthControllerRef.current = controller
