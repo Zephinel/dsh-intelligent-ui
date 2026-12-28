@@ -54,7 +54,7 @@ function mount({ modeServices = true, persisted, settings, useConfig = settings 
     if (list.includes('webServer') && list.includes('connection')) {
       callback({
         webServer: { register() { return () => {} } },
-        connection: { requestRejection() { return undefined } },
+        connection: {},
         effect(fn) { return fn() },
       })
       return
@@ -235,6 +235,19 @@ test('the session switch gates prompt and tool visibility', async () => {
   rec.command.handler({ agent: s1, rawInput: 'off' })
   assert.equal(rec.sections[0].text(promptContext('s1')), '')
   assert.ok(rec.sections[0].text(promptContext('s2')).length > 10_000)
+})
+
+test('the prompt gates on the DSH 0.4 session context without the legacy agent field', () => {
+  const { rec, agents } = mount({ settings: { globalEnabled: false } })
+  const sessionOnly = sessionId => ({ session: { id: sessionId } })
+  const s1 = makeAgent(rec, 's1')
+  agents.push(s1)
+
+  assert.equal(rec.sections[0].text({}), '', 'no session id keeps the unconfigured prompt off')
+  assert.equal(rec.sections[0].text(sessionOnly('s1')), '')
+  rec.command.handler({ agent: s1, rawInput: 'on' })
+  assert.ok(rec.sections[0].text(sessionOnly('s1')).length > 10_000, 'the enabled session is included from session.id alone')
+  assert.equal(rec.sections[0].text(sessionOnly('s2')), '', 'another session stays off')
 })
 
 test('an awaitable projection registration holds the switch gate until it resolves', async () => {

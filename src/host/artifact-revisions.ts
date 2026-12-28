@@ -17,6 +17,7 @@ import { extractArtifactBlocks } from '../shared/artifact-blocks.ts'
 import { isStyleSnapshot, type StyleSnapshot } from '../shared/style-templates.ts'
 import type { RenderLayout } from '../shared/intelligent-ui.ts'
 import type { ResultStore } from './result-store.ts'
+import { injectAuthenticatedRoutes, type AuthenticatedRouteContext } from './authenticated-routes.ts'
 
 /** Retained revision records; oldest creation times are dropped first. */
 export const MAX_ARTIFACT_REVISIONS = 400
@@ -228,14 +229,6 @@ export function createArtifactRevisionStore(
   }
 }
 
-interface RevisionRouteServices {
-  readonly webServer?: {
-    register(route: { kind: 'exact'; path: string; handler(req: IncomingMessage, res: ServerResponse): void }): () => void
-  }
-  readonly connection?: { requestRejection(req: IncomingMessage): number | undefined }
-  effect?(fn: () => unknown): unknown
-}
-
 /** One rejected restore body, carrying the HTTP status and error code to answer. */
 class RestoreBodyError extends Error {
   readonly status: number
@@ -432,22 +425,12 @@ export interface ArtifactRevisionProgramStore {
   remove?(artifactId: string, revisionId: string): void
 }
 
-export function registerArtifactRevisionRoutes(ctx: {
-  inject?: (dependencies: readonly string[], callback: (scoped: RevisionRouteServices) => void) => unknown
-}, store: ArtifactRevisionStore, programs?: ArtifactRevisionProgramStore): void {
-  ctx.inject?.(['webServer', 'connection'], scoped => {
-    const { webServer, connection } = scoped
-    if (typeof webServer?.register !== 'function' || typeof connection?.requestRejection !== 'function') return
+export function registerArtifactRevisionRoutes(ctx: AuthenticatedRouteContext, store: ArtifactRevisionStore, programs?: ArtifactRevisionProgramStore): void {
+  injectAuthenticatedRoutes(ctx, (scoped, webServer) => {
     scoped.effect?.(() => {
       const disposeStatus = webServer.register({
         kind: 'exact', path: ARTIFACT_REVISION_ROUTE_PATH,
         handler: (req, res) => {
-          const rejection = connection.requestRejection(req)
-          if (rejection !== undefined) {
-            res.writeHead(rejection, { 'cache-control': 'no-store' })
-            res.end()
-            return
-          }
           if (req.method !== 'GET' && req.method !== 'DELETE') {
             res.writeHead(405, { allow: 'GET, DELETE', 'cache-control': 'no-store' })
             res.end()
@@ -486,12 +469,6 @@ export function registerArtifactRevisionRoutes(ctx: {
       const disposeRestore = webServer.register({
         kind: 'exact', path: ARTIFACT_RESTORE_ROUTE_PATH,
         handler: (req, res) => {
-          const rejection = connection.requestRejection(req)
-          if (rejection !== undefined) {
-            res.writeHead(rejection, { 'cache-control': 'no-store' })
-            res.end()
-            return
-          }
           if (req.method !== 'POST') {
             res.writeHead(405, { allow: 'POST', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' })
             res.end(JSON.stringify({ error: { code: 'method_not_allowed', message: 'Use POST to restore an artifact revision.' } }))
@@ -605,12 +582,6 @@ export function registerArtifactRevisionRoutes(ctx: {
       const disposeHistory = webServer.register({
         kind: 'exact', path: ARTIFACT_HISTORY_ROUTE_PATH,
         handler: (req, res) => {
-          const rejection = connection.requestRejection(req)
-          if (rejection !== undefined) {
-            res.writeHead(rejection, { 'cache-control': 'no-store' })
-            res.end()
-            return
-          }
           if (req.method !== 'GET') {
             res.writeHead(405, { allow: 'GET', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' })
             res.end(JSON.stringify({ error: { code: 'method_not_allowed', message: 'Use GET to read an artifact history.' } }))
@@ -628,12 +599,6 @@ export function registerArtifactRevisionRoutes(ctx: {
       const disposeHistoryProgram = webServer.register({
         kind: 'exact', path: ARTIFACT_HISTORY_PROGRAM_ROUTE_PATH,
         handler: (req, res) => {
-          const rejection = connection.requestRejection(req)
-          if (rejection !== undefined) {
-            res.writeHead(rejection, { 'cache-control': 'no-store' })
-            res.end()
-            return
-          }
           if (req.method !== 'GET') {
             res.writeHead(405, { allow: 'GET', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' })
             res.end(JSON.stringify({ error: { code: 'method_not_allowed', message: 'Use GET to read an artifact revision program.' } }))

@@ -7,14 +7,7 @@ import {
 import type { StyleStore } from './style-store.ts'
 import { isCustomStyleId, isReservedStyleName } from '../shared/style-templates.ts'
 import { isResultIdentity, type ResultStore } from './result-store.ts'
-
-interface StyleRouteServices {
-  readonly webServer?: {
-    register(route: { kind: 'exact'; path: string; handler(req: IncomingMessage, res: ServerResponse): void }): () => void
-  }
-  readonly connection?: { requestRejection(req: IncomingMessage): number | undefined }
-  effect?(fn: () => unknown): unknown
-}
+import { injectAuthenticatedRoutes, type AuthenticatedRouteContext } from './authenticated-routes.ts'
 
 function json(res: ServerResponse, status: number, value: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
@@ -25,13 +18,7 @@ function error(res: ServerResponse, status: number, code: string, message: strin
   json(res, status, { error: { code, message } })
 }
 
-function allowed(req: IncomingMessage, res: ServerResponse, connection: NonNullable<StyleRouteServices['connection']>, methods: readonly string[]): boolean {
-  const rejection = connection.requestRejection(req)
-  if (rejection !== undefined) {
-    res.writeHead(rejection, { 'cache-control': 'no-store' })
-    res.end()
-    return false
-  }
+function allowed(req: IncomingMessage, res: ServerResponse, methods: readonly string[]): boolean {
   if (!methods.includes(req.method ?? '')) {
     res.writeHead(405, { allow: methods.join(', '), 'cache-control': 'no-store' })
     res.end()
@@ -138,16 +125,12 @@ function saveFailure(res: ServerResponse, cause: unknown): void {
 const PROGRAMMATIC_RESULT_SESSION_IDS: ReadonlySet<string> = new Set(['local-restore', 'structure-route'])
 
 /** Expose catalog/save only with the existing connection authentication. */
-export function registerStyleRoutes(ctx: {
-  inject?: (dependencies: readonly string[], callback: (scoped: StyleRouteServices) => void) => unknown
-}, store: StyleStore, results: ResultStore): void {
-  ctx.inject?.(['webServer', 'connection'], scoped => {
-    const { webServer, connection } = scoped
-    if (typeof webServer?.register !== 'function' || typeof connection?.requestRejection !== 'function') return
+export function registerStyleRoutes(ctx: AuthenticatedRouteContext, store: StyleStore, results: ResultStore): void {
+  injectAuthenticatedRoutes(ctx, (scoped, webServer) => {
     scoped.effect?.(() => webServer.register({
       kind: 'exact', path: STYLES_ROUTE_PATH,
       handler: (req, res) => {
-        if (!allowed(req, res, connection, ['GET', 'POST'])) return
+        if (!allowed(req, res, ['GET', 'POST'])) return
         if (req.method === 'GET') {
           const sessionId = new URL(req.url ?? STYLES_ROUTE_PATH, 'http://localhost').searchParams.get('sessionId') ?? undefined
           json(res, 200, { templates: store.listForSession(sessionId) })

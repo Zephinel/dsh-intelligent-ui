@@ -1408,3 +1408,9 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 - **门禁**：Node **908/908** = Host **327** + Client **541** + packaging **40**；构建 host **904.3 kB**、client **4.21 MB**（js 3.97 / css 249.2 kB）；**12/12** 浏览器套件在 release commit CI 通过（`artifact-edit` **945 checks**、`nested-edit-renderer` **75**、`export-image` 76 条断言）；pack **71** 文件，非构建 **3,911,578** 字节；`check:docs-install` / `check:docs-facts` / `check:docs-links` / `check:pack-facts` / `check:release-notes` / `check:release` 通过。
 - **残余边界**：真实 DSH 0.4 GUI 中的编辑宽度与工作区本地图片仍需人工复验；发布后独立复核结果另行记录。
 - **发布后独立验证**：fresh-context 只读 `iui-postpublish-verifier-073` 对 tag `v0.7.3`、registry/provenance、tag 固定的 notes、GitHub Release、`check:published-install` 与 `e8eba1e` 发布记录返回 **PASS**；唯一 MINOR 是 tag 固定的 README/architecture 仍写完整 12/12 记录来自 0.7.2，而 release commit CI 已跑绿全部浏览器套件（`artifact-edit` 945、`nested-edit-renderer` 75、`export-image` 76 条断言），本发布记录已按实际 CI 修正该表述；无 BLOCKER/MAJOR。仓库文件未被修改。
+
+## 2026-12-28 — DSH 0.4 路由注册修复
+
+- **改动**：移除五个路由模块中的 `connection.requestRejection` 守卫与调用；新增 `src/host/authenticated-routes.ts`，五个模块的八个 API 路由统一以 `webServer` + `connection` 注册精确 Node handler 路由，依赖 DSH 0.4 WebServer 默认 `auth: 'required'` 与 connection 的 `webserver/authorize` 围栏完成认证，保留 `DELETE`、自有请求大小限制与处理器契约。`src/host/index.ts` 的两个 standalone 导出资源路由仍只注册到 `webServer`，由同一 WebServer 默认 `auth: 'required'` 策略与 connection 的 authorize 监听器保护。系统提示读取改为 `context.session?.id` 优先，保留 `context.agent` 兼容回退，并新增仅含 session 的提示回归测试。Host 路由测试改用 0.4 形状 connection，新增 `test/host/dsh04-route-registration.test.mjs` 覆盖全部路由注册与 DELETE。
+- **门禁**：Node **910/910** = Host **329** + Client **541** + packaging **40**；`tsc --noEmit` 通过；构建 host **903 kB**、client **4.21 MB**（js 3.97 / CSS 249.2 kB）；pack **71** 文件，非构建 **3,911,833** 字节；`artifact-edit` **945 checks** 通过；浏览器完整 **12/12** 套件记录仍来自 0.7.2 的 DSH 0.3.0（本轮未在 0.4.0 重跑）。
+- **证据边界**：未运行真实 DSH 0.4 GUI 或 HTTP 服务；认证结论来自已核对的 0.4 WebServer 默认路由策略与 connection 授权委托，以及 0.4 形状注册回归测试。

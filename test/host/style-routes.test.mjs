@@ -14,14 +14,13 @@ const homes = []
 const originalHome = process.env.DSH_HOME
 
 /** Mount the real plugin with independently available routing and auth services. */
-function mount({ webServer = true, connection = true, rejection, templates = [], results = [] } = {}) {
+function mount({ webServer = true, connection = true, templates = [], results = [] } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'iui-style-routes-'))
   homes.push(home)
   process.env.DSH_HOME = home
   writeFileSync(join(home, 'dsh-intelligent-ui-styles.json'), JSON.stringify({ version: 1, templates }))
   writeFileSync(join(home, 'dsh-intelligent-ui-results.json'), JSON.stringify({ version: 1, results }))
   const routes = []
-  const checked = []
   plugin.apply({
     tools: { register() {} }, systemPrompt: { section() {} },
     inject(dependencies, callback) {
@@ -29,12 +28,12 @@ function mount({ webServer = true, connection = true, rejection, templates = [],
       // Supply partial scopes too, proving a missing connection cannot expose the route.
       callback({
         ...webServer ? { webServer: { register(route) { routes.push(route); return () => {} } } } : {},
-        ...connection ? { connection: { requestRejection(req) { checked.push(req); return rejection } } } : {},
+        ...connection ? { connection: {} } : {},
         effect(fn) { return fn() },
       })
     },
   })
-  return { home, routes, checked, route: routes.find(route => route.path === STYLES_ROUTE_PATH) }
+  return { home, routes, route: routes.find(route => route.path === STYLES_ROUTE_PATH) }
 }
 
 afterEach(() => {
@@ -70,7 +69,7 @@ test('GET returns full global templates plus only the requested session, without
   const global = template()
   const s1 = template({ id: 'cs_111111abcdef', name: 'Session 1', scope: 'session', sessionId: 'one & two', createdAt: 200, updatedAt: 200 })
   const s2 = template({ id: 'cs_222222abcdef', name: 'Session 2', scope: 'session', sessionId: 's2' })
-  const { route, checked } = mount({ templates: [global, s1, s2] })
+  const { route } = mount({ templates: [global, s1, s2] })
   const globals = request(route)
   assert.equal(globals.status, 200)
   assert.equal(globals.headers['cache-control'], 'no-store')
@@ -79,32 +78,22 @@ test('GET returns full global templates plus only the requested session, without
   const filtered = request(route, { url: `${STYLES_ROUTE_PATH}?sessionId=${encodeURIComponent('one & two')}` })
   assert.deepEqual(JSON.parse(filtered.body), { templates: [s1, global] })
   assert.deepEqual(JSON.parse(request(route, { url: `${STYLES_ROUTE_PATH}?sessionId=missing` }).body), { templates: [global] })
-  assert.deepEqual(checked[0], globals.req)
-  assert.equal(checked.length, 3)
 })
 
-test('requestRejection runs before method dispatch and preserves 401/403 denial codes', () => {
-  for (const rejection of [401, 403]) {
-    const { route, checked } = mount({ rejection, templates: [template()] })
-    for (const method of ['GET', 'POST']) {
-      const result = request(route, { method })
-      assert.equal(result.status, rejection)
-      assert.equal(result.body, undefined)
-      assert.equal(result.headers['cache-control'], 'no-store')
-    }
-    assert.equal(checked.length, 2)
-  }
+test('the route uses the WebServer default auth contract and needs the connection fence', () => {
+  const { route } = mount()
+  assert.equal(route.auth, undefined, 'omitting auth lets DSH default the handler route to required')
+  assert.equal(mount({ connection: false }).route, undefined, 'an absent connection auth fence exposes no route')
 })
 
 test('unsupported methods return 405 and advertise GET and POST', () => {
-  const { route, checked } = mount()
+  const { route } = mount()
   for (const method of ['PATCH', 'HEAD', 'PUT', 'DELETE']) {
     const result = request(route, { method })
     assert.equal(result.status, 405)
     assert.equal(result.headers.allow, 'GET, POST')
     assert.equal(result.body, undefined)
   }
-  assert.equal(checked.length, 4)
 })
 
 async function post(route, body, options = {}) {

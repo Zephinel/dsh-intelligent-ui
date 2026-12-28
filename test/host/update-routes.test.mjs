@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 /** Mount the real plugin with recording webServer/connection services. */
-function mount({ webServer = true, connection = true, rejection } = {}) {
+function mount({ webServer = true, connection = true } = {}) {
   const routes = []
   plugin.apply({
     tools: { register() {} }, systemPrompt: { section() {} },
@@ -31,7 +31,7 @@ function mount({ webServer = true, connection = true, rejection } = {}) {
       if (!dependencies.includes('webServer')) return
       callback({
         ...webServer ? { webServer: { register(route) { routes.push(route); return () => {} } } } : {},
-        ...connection ? { connection: { requestRejection(req) { return rejection } } } : {},
+        ...connection ? { connection: {} } : {},
         effect(fn) { return fn() },
       })
     },
@@ -177,13 +177,11 @@ test('an unknown or prerelease running version never offers an update', async ()
   }
 })
 
-test('the route accepts GET only and honours connection rejection', async () => {
+test('the route accepts GET only and uses the WebServer default auth contract', async () => {
   stubFetch()
-  const { route } = mount({ rejection: 403 })
-  const rejected = await request(route)
-  assert.equal(rejected.status, 403)
-  const other = mount()
-  const post = await request(other.route, { method: 'POST' })
+  const { route } = mount()
+  assert.equal(route.auth, undefined, 'omitting auth lets DSH default the handler route to required')
+  const post = await request(route, { method: 'POST' })
   assert.equal(post.status, 405)
 })
 

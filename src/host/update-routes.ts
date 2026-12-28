@@ -7,11 +7,11 @@
  * five minutes on failure) and the route never fails the request on a network
  * problem: it answers `latest: null` and the client stays silent.
  */
-import type { IncomingMessage, ServerResponse } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { isNewerStableVersion, parseStableVersion, UPDATE_ROUTE_PATH, type UpdateCheckView } from '../shared/update-check.ts'
 import { parseHighlights } from '../shared/release-notes.ts'
 import { PACKAGE_NAME } from '../shared/intelligent-ui.ts'
+import { injectAuthenticatedRoutes, type AuthenticatedRouteContext } from './authenticated-routes.ts'
 
 /** Registry address for the package's `latest` dist-tag (scope slash stays encoded). */
 const REGISTRY_LATEST_URL = `https://registry.npmjs.org/${PACKAGE_NAME.replace('/', '%2F')}/latest`
@@ -22,15 +22,6 @@ const SUCCESS_TTL_MS = 6 * 60 * 60_000
 const FAILURE_TTL_MS = 5 * 60_000
 /** One registry read must not keep the route waiting. */
 const FETCH_TIMEOUT_MS = 5_000
-
-/** Services the route needs; a deployment without both services exposes no route. */
-export interface UpdateRouteServices {
-  readonly webServer?: {
-    register(route: { kind: 'exact'; path: string; handler(req: IncomingMessage, res: ServerResponse): void }): () => void
-  }
-  readonly connection?: { requestRejection(req: IncomingMessage): number | undefined }
-  effect?(fn: () => unknown): unknown
-}
 
 /** Injectable dependencies for the cached check (tests replace fetch/time). */
 export interface UpdateCheckerOptions {
@@ -178,23 +169,15 @@ export function createUpdateChecker(options: UpdateCheckerOptions = {}): (langua
  * @param options - checker overrides for tests.
  */
 export function registerUpdateRoute(
-  ctx: { inject?: (dependencies: readonly string[], callback: (scoped: UpdateRouteServices) => void) => unknown },
+  ctx: AuthenticatedRouteContext,
   options?: UpdateCheckerOptions,
 ): void {
-  ctx.inject?.(['webServer', 'connection'], scoped => {
-    const { webServer, connection } = scoped
-    if (typeof webServer?.register !== 'function' || typeof connection?.requestRejection !== 'function') return
+  injectAuthenticatedRoutes(ctx, (scoped, webServer) => {
     const check = createUpdateChecker(options)
     scoped.effect?.(() => webServer.register({
       kind: 'exact',
       path: UPDATE_ROUTE_PATH,
       handler: (req, res) => {
-        const rejection = connection.requestRejection(req)
-        if (rejection !== undefined) {
-          res.writeHead(rejection, { 'cache-control': 'no-store' })
-          res.end()
-          return
-        }
         if (req.method !== 'GET') {
           res.writeHead(405, { allow: 'GET', 'cache-control': 'no-store' })
           res.end()

@@ -29,6 +29,7 @@ import { isInitialRevisionId } from '../shared/artifact-edit.ts'
 import { extractArtifactBlocks } from '../shared/artifact-blocks.ts'
 import type { ArtifactRevisionStore } from './artifact-revisions.ts'
 import type { ArtifactProgramStore } from './artifact-structure.ts'
+import { injectAuthenticatedRoutes, type AuthenticatedRouteContext } from './authenticated-routes.ts'
 
 /**
  * Hard cap on one base-registration body.
@@ -133,14 +134,6 @@ export function resolveArtifactBase(
   return { ok: true, program: baseProgram }
 }
 
-interface ArtifactBaseRouteServices {
-  readonly webServer?: {
-    register(route: { kind: 'exact'; path: string; handler(req: IncomingMessage, res: ServerResponse): void }): () => void
-  }
-  readonly connection?: { requestRejection(req: IncomingMessage): number | undefined }
-  effect?(fn: () => unknown): unknown
-}
-
 function sendJson(res: ServerResponse, status: number, value: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
   res.end(JSON.stringify(value))
@@ -219,22 +212,14 @@ function readBaseJson(req: IncomingMessage): Promise<unknown> {
  * @param services - revision registry plus authoritative program store.
  */
 export function registerArtifactBaseRoute(
-  ctx: { inject?: (dependencies: readonly string[], callback: (scoped: ArtifactBaseRouteServices) => void) => unknown },
+  ctx: AuthenticatedRouteContext,
   services: ArtifactBaseServices,
 ): void {
-  ctx.inject?.(['webServer', 'connection'], scoped => {
-    const { webServer, connection } = scoped
-    if (typeof webServer?.register !== 'function' || typeof connection?.requestRejection !== 'function') return
+  injectAuthenticatedRoutes(ctx, (scoped, webServer) => {
     scoped.effect?.(() => {
       const dispose = webServer.register({
         kind: 'exact', path: ARTIFACT_BASE_ROUTE_PATH,
         handler: (req, res) => {
-          const rejection = connection.requestRejection(req)
-          if (rejection !== undefined) {
-            res.writeHead(rejection, { 'cache-control': 'no-store' })
-            res.end()
-            return
-          }
           if (req.method !== 'POST') {
             res.writeHead(405, { allow: 'POST', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' })
             res.end(JSON.stringify({ error: { code: 'method_not_allowed', message: 'Use POST to register an artifact base program.' } }))

@@ -86,7 +86,6 @@ function mount(options = {}) {
   const registered = { tools: [], sessionEvents: [] }
   const routes = []
   const disposed = []
-  const scope = { rejection: options.rejection }
   plugin.apply({
     tools: { register(definition) { registered.tools.push(definition) } },
     systemPrompt: { section() {} },
@@ -101,7 +100,7 @@ function mount(options = {}) {
             return () => { disposed.push(route.path) }
           },
         },
-        connection: { requestRejection() { return scope.rejection } },
+        connection: {},
         effect(fn) {
           const disposer = fn()
           return disposer
@@ -126,7 +125,6 @@ function mount(options = {}) {
     send,
     routes,
     disposed,
-    scope,
     structureRoute,
     tool: registered.tools.find(definition => definition.name === 'render_ui'),
     blockTool: registered.tools.find(definition => definition.name === 'edit_ui_blocks'),
@@ -796,12 +794,9 @@ test('replaying one operationId returns the recorded result and rejects a differ
   assert.equal(conflict.body.error.code, 'operation_replayed')
 })
 
-test('rejects an unauthorized request and a non-POST method', async () => {
-  const denied = mount({ rejection: 403 })
-  const response = await postStructure(denied.structureRoute(), { body: structureBody({ operationId: operationId('auth'), operations: [deleteOp(NESTED_TREE, 'n5')] }) })
-  assert.equal(response.status, 403)
-  assert.equal(response.body, undefined)
+test('rejects a non-POST method and uses the WebServer default auth contract', async () => {
   const allowed = mount()
+  assert.equal(allowed.structureRoute().auth, undefined, 'omitting auth lets DSH default the handler route to required')
   const wrongMethod = await postStructure(allowed.structureRoute(), {
     body: structureBody({ operationId: operationId('method'), operations: [deleteOp(NESTED_TREE, 'n5')] }), method: 'PUT',
   })
@@ -1232,12 +1227,9 @@ test('replaying one operationId returns the recorded switch and rejects a differ
   assert.equal(differentScope.body.error.code, 'operation_replayed')
 })
 
-test('a style switch keeps the route auth and method contract', async () => {
-  const denied = mount({ rejection: 403 })
-  const forbidden = await postStructure(denied.structureRoute(), { body: styleSwitchBody() })
-  assert.equal(forbidden.status, 403)
-  assert.equal(forbidden.body, undefined)
+test('a style switch keeps the route method contract and default auth', async () => {
   const m = mount()
+  assert.equal(m.structureRoute().auth, undefined, 'omitting auth lets DSH default the handler route to required')
   const wrongMethod = await postStructure(m.structureRoute(), { method: 'GET', body: styleSwitchBody() })
   assert.equal(wrongMethod.status, 405)
 })
@@ -1343,7 +1335,7 @@ test('the structure route signals mount from the deferred cordis inject callback
   await Promise.resolve()
   callback({
     webServer: { register() { return () => {} } },
-    connection: { requestRejection() { return undefined } },
+    connection: {},
     effect(fn) { return fn() },
   })
   assert.equal(mounted, 1, 'the capability flips only when the route actually mounts')

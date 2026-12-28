@@ -149,7 +149,7 @@ test('the history route handles an initial-only artifact and a completely unknow
   assert.deepEqual(none, { ok: true, artifactId: 'call-unknown', latestRevision: 1, revisions: [] })
 })
 
-test('history isolates artifacts, checks auth/method and validates the artifactId', () => {
+test('history isolates artifacts, checks the method and validates the artifactId', () => {
   const records = [
     revision({ revisionId: 'call-2', revision: 2, createdAt: 2 }),
     revision({ revisionId: 'other_0123456789abcdef', artifactId: 'call-other', baseRevisionId: 'call-other-seed', revision: 2, createdAt: 5 }),
@@ -162,8 +162,6 @@ test('history isolates artifacts, checks auth/method and validates the artifactI
   const response = readJson(request(m.historyRoute, { url: historyUrl('call-1') }))
   assert.deepEqual(response.revisions.map(entry => entry.revisionId), ['call-2'])
   assert.equal(JSON.stringify(response).includes('call-other'), false)
-  const denied = mountRoutes({ revisions: records, programs, rejection: 403 })
-  assert.equal(request(denied.historyRoute, { url: historyUrl('call-1') }).status, 403)
   const wrongMethod = request(m.historyRoute, { method: 'POST', url: historyUrl('call-1') })
   assert.equal(wrongMethod.status, 405)
   assert.equal(readJson(wrongMethod).error.code, 'method_not_allowed')
@@ -458,7 +456,7 @@ test('retains the newest records by creation time, also after restart', () => {
 })
 
 /** Mount the real plugin with independently available routing and auth services. */
-function mountRoutes({ webServer = true, connection = true, rejection, revisions = [], programs } = {}) {
+function mountRoutes({ webServer = true, connection = true, revisions = [], programs } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'iui-artifact-routes-'))
   homes.push(home)
   process.env.DSH_HOME = home
@@ -467,7 +465,6 @@ function mountRoutes({ webServer = true, connection = true, rejection, revisions
   const programFile = join(home, 'dsh-intelligent-ui-programs.json')
   if (programs !== undefined) writeFileSync(programFile, JSON.stringify({ version: 1, programs }))
   const routes = []
-  const checked = []
   const disposers = []
   const disposedPaths = []
   plugin.apply({
@@ -484,7 +481,7 @@ function mountRoutes({ webServer = true, connection = true, rejection, revisions
             },
           },
         } : {},
-        ...connection ? { connection: { requestRejection(req) { checked.push(req); return rejection } } } : {},
+        ...connection ? { connection: {} } : {},
         effect(fn) {
           const disposer = fn()
           if (typeof disposer === 'function') disposers.push(disposer)
@@ -494,7 +491,7 @@ function mountRoutes({ webServer = true, connection = true, rejection, revisions
     },
   })
   return {
-    routes, checked, disposers, disposedPaths, home, file, programFile,
+    routes, disposers, disposedPaths, home, file, programFile,
     route: routes.find(candidate => candidate.path === ARTIFACT_REVISION_ROUTE_PATH),
     restoreRoute: routes.find(candidate => candidate.path === ARTIFACT_RESTORE_ROUTE_PATH),
     historyRoute: routes.find(candidate => candidate.path === ARTIFACT_HISTORY_ROUTE_PATH),
@@ -546,7 +543,7 @@ function mountSourceRoutes({ revisions = [], programs } = {}) {
     inject(dependencies, callback) {
       callback({
         webServer: { register(route) { routes.push(route); return () => {} } },
-        connection: { requestRejection() { return undefined } },
+        connection: {},
         effect(fn) { return fn() },
       })
     },
@@ -657,16 +654,11 @@ test('DELETE refuses a revision that still bases another revision, and the initi
   assert.deepEqual(createArtifactRevisionStore().listForArtifact('call-1'), [])
 })
 
-test('requestRejection runs before method dispatch and preserves 401/403 denial codes', () => {
-  for (const rejection of [401, 403]) {
-    const { route, checked } = mountRoutes({ rejection })
-    for (const method of ['GET', 'POST', 'DELETE']) {
-      const result = request(route, { method })
-      assert.equal(result.status, rejection)
-      assert.equal(result.body, undefined)
-      assert.equal(result.headers['cache-control'], 'no-store')
-    }
-    assert.equal(checked.length, 3)
+test('the revision route uses the WebServer default auth contract', () => {
+  const { route, historyRoute, historyProgramRoute, restoreRoute } = mountRoutes()
+  for (const registered of [route, restoreRoute, historyRoute, historyProgramRoute]) {
+    assert.ok(registered, 'route is registered with the DSH 0.4 connection shape')
+    assert.equal(registered.auth, undefined, 'omitting auth lets DSH default the handler route to required')
   }
 })
 
@@ -790,24 +782,14 @@ test('restore validates the body, program and payload size', async () => {
   assert.equal(JSON.parse(streamedTooLarge.body).error.code, 'payload_too_large')
 })
 
-test('restore rejects non-POST requests and preserves authentication denials', async () => {
-  const { restoreRoute, checked } = mountRoutes({ revisions: [revision()] })
+test('restore rejects non-POST requests', async () => {
+  const { restoreRoute } = mountRoutes({ revisions: [revision()] })
   for (const method of ['GET', 'PUT', 'DELETE', 'HEAD']) {
     const response = request(restoreRoute, { method })
     assert.equal(response.status, 405, method)
     assert.equal(response.headers.allow, 'POST')
     assert.deepEqual(JSON.parse(response.body).error.code, 'method_not_allowed')
   }
-  for (const rejection of [401, 403]) {
-    const guarded = mountRoutes({ rejection })
-    const response = request(guarded.restoreRoute, { method: 'POST' })
-    assert.equal(response.status, rejection)
-    assert.equal(response.body, undefined)
-    assert.equal(response.headers['cache-control'], 'no-store')
-    assert.equal(guarded.checked.length, 1)
-  }
-  // Authentication runs before method dispatch, so even rejected methods were checked.
-  assert.equal(checked.length, 4)
 })
 
 test('restore copies a source temporary style into the new revision and response', async () => {

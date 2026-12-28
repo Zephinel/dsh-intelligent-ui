@@ -269,7 +269,7 @@ function mount({ answerStyle = 'auto', templates = [], revisions = [] } = {}) {
       if (dependencies.includes('webServer')) {
         callback({
           webServer: { register() { return () => {} } },
-          connection: { requestRejection() { return undefined } },
+          connection: {},
           effect(fn) { return fn() },
         })
         return

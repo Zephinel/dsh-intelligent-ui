@@ -24,6 +24,7 @@ import {
   type ArtifactStructureRequest,
   type ArtifactStructureResult,
 } from '../shared/artifact-structure.ts'
+import { injectAuthenticatedRoutes, type AuthenticatedRouteContext } from './authenticated-routes.ts'
 import {
   buildArtifactTree,
   duplicateNode,
@@ -658,14 +659,6 @@ function rootBlockIndex(tree: ArtifactTree): { blockId: string; rootIndex: numbe
 // Route
 // ---------------------------------------------------------------------------
 
-interface StructureRouteServices {
-  readonly webServer?: {
-    register(route: { kind: 'exact'; path: string; handler(req: IncomingMessage, res: ServerResponse): void }): () => void
-  }
-  readonly connection?: { requestRejection(req: IncomingMessage): number | undefined }
-  effect?(fn: () => unknown): unknown
-}
-
 export interface ArtifactStructureServices {
   readonly revisions: ArtifactRevisionStore
   readonly programs: ArtifactProgramStore
@@ -1079,32 +1072,17 @@ function executeStructureRequest(
  * @param services - revision registry plus authoritative program/operation stores.
  */
 export function registerArtifactStructureRoute(
-  ctx: { inject?: (dependencies: readonly string[], callback: (scoped: StructureRouteServices) => void) => unknown },
+  ctx: AuthenticatedRouteContext,
   services: ArtifactStructureServices,
 ): boolean {
   let mounted = false
-  if (ctx.inject === undefined) {
-    services.onUnavailable?.()
-    return false
-  }
-  ctx.inject(['webServer', 'connection'], scoped => {
-    const { webServer, connection } = scoped
-    if (typeof webServer?.register !== 'function' || typeof connection?.requestRejection !== 'function') {
-      services.onUnavailable?.()
-      return
-    }
+  injectAuthenticatedRoutes(ctx, (scoped, webServer) => {
     mounted = true
     services.onMounted?.()
     scoped.effect?.(() => {
       const dispose = webServer.register({
       kind: 'exact', path: ARTIFACT_STRUCTURE_ROUTE_PATH,
       handler: (req, res) => {
-        const rejection = connection.requestRejection(req)
-        if (rejection !== undefined) {
-          res.writeHead(rejection, { 'cache-control': 'no-store' })
-          res.end()
-          return
-        }
         if (req.method !== 'POST') {
           res.writeHead(405, { allow: 'POST', 'cache-control': 'no-store', 'content-type': 'application/json; charset=utf-8' })
           res.end(JSON.stringify({ error: { code: 'method_not_allowed', message: 'Use POST for an artifact structure request.' } }))
@@ -1139,6 +1117,6 @@ export function registerArtifactStructureRoute(
       })
       return () => { dispose() }
     })
-  })
+  }, () => { services.onUnavailable?.() })
   return mounted
 }

@@ -79,14 +79,13 @@ const operationId = (label) => {
 }
 
 /** Full plugin harness with captured HTTP routes and seeded registry files. */
-function mount({ webServer = true, connection = true, rejection, revisions, programs } = {}) {
+function mount({ webServer = true, connection = true, revisions, programs } = {}) {
   const home = tempHome('iui-artifact-base-')
   const artifactsFile = join(home, 'dsh-intelligent-ui-artifacts.json')
   if (revisions !== undefined) writeFileSync(artifactsFile, JSON.stringify({ version: 1, revisions }))
   const programFile = join(home, 'dsh-intelligent-ui-programs.json')
   if (programs !== undefined) writeFileSync(programFile, JSON.stringify({ version: 1, programs }))
   const routes = []
-  const checked = []
   const disposers = []
   const disposedPaths = []
   plugin.apply({
@@ -102,7 +101,7 @@ function mount({ webServer = true, connection = true, rejection, revisions, prog
             },
           },
         } : {},
-        ...connection ? { connection: { requestRejection(req) { checked.push(req); return rejection } } } : {},
+        ...connection ? { connection: {} } : {},
         effect(fn) {
           const disposer = fn()
           if (typeof disposer === 'function') disposers.push(disposer)
@@ -112,7 +111,7 @@ function mount({ webServer = true, connection = true, rejection, revisions, prog
     },
   })
   return {
-    home, routes, checked, disposers, disposedPaths, artifactsFile, programFile,
+    home, routes, disposers, disposedPaths, artifactsFile, programFile,
     baseRoute: routes.find(candidate => candidate.path === ARTIFACT_BASE_ROUTE_PATH),
     structureRoute: routes.find(candidate => candidate.path === ARTIFACT_STRUCTURE_ROUTE_PATH),
     historyRoute: routes.find(candidate => candidate.path === ARTIFACT_HISTORY_ROUTE_PATH),
@@ -183,7 +182,7 @@ function mountSourceRoute() {
     inject(dependencies, callback) {
       callback({
         webServer: { register(route) { routes.push(route); return () => {} } },
-        connection: { requestRejection() { return undefined } },
+        connection: {},
         effect(fn) { return fn() },
       })
     },
@@ -202,18 +201,9 @@ test('the base route is registered only with webServer and connection and dispos
   assert.ok(disposedPaths.includes(ARTIFACT_BASE_ROUTE_PATH))
 })
 
-test('requestRejection runs before method dispatch and preserves 401/403 denials', async () => {
-  for (const rejection of [401, 403]) {
-    const m = mount({ rejection })
-    for (const method of ['POST', 'GET']) {
-      const result = await post(m.baseRoute, { method, body: method === 'POST' ? baseBody() : undefined, raw: method === 'GET' ? '' : undefined })
-      assert.equal(result.status, rejection)
-      assert.equal(result.body, undefined)
-      assert.equal(result.headers['cache-control'], 'no-store')
-    }
-    assert.equal(m.checked.length, 2)
-    assert.deepEqual(storedPrograms(m.programFile), [], 'denied requests store nothing')
-  }
+test('the route uses the WebServer default auth contract', async () => {
+  const m = mount()
+  assert.equal(m.baseRoute.auth, undefined, 'omitting auth lets DSH default the handler route to required')
 })
 
 test('only POST is supported and the body must be JSON', async () => {

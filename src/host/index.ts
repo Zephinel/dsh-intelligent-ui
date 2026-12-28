@@ -605,7 +605,11 @@ export function apply(ctx: {
     section(section: {
       name: string
       order: number
-      text: string | ((context?: { agent?: { session?: { id?: string } } }) => string)
+      text: string | ((context?: {
+        session?: { id?: string }
+        /** Legacy agent-shaped context still supplied by the DSH agent loop. */
+        agent?: { session?: { id?: string } }
+      }) => string)
     }): unknown
   }
   logger?: { warn(message: string): void }
@@ -667,7 +671,7 @@ export function apply(ctx: {
     // ~9.5k-token generation prompt costs nothing in a disabled session. The
     // free-composition preference is read live from its volatile config ref.
     text: (context) => {
-      const sessionId = context?.agent?.session?.id
+      const sessionId = context?.session?.id ?? context?.agent?.session?.id
       if (!mode.enabledFor(sessionId)) return ''
       const operationNote = onDemand.promptNote(sessionId)
       // Document mode is the only remaining presentation override: both inline
