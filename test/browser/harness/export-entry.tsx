@@ -57,15 +57,22 @@ const LOCAL_IMAGE_BYTES = new Promise<Uint8Array>((resolveBytes) => {
 /** The production resolver, backed by the in-page cyan PNG bytes. */
 const localImageResolver = createWorkspaceImageResolver('export-harness', {
   remote: {
-    async stat() {
+    async stat(_sessionId, location) {
+      if (location.path !== '/virtual/figures/local.png') {
+        return { ok: false as const, error: { code: 'workspace-file/not-found' } }
+      }
       const bytes = await LOCAL_IMAGE_BYTES
       return { ok: true as const, value: { bytes: bytes.byteLength } }
     },
-    async readBytes() {
+    async readBytes(_sessionId, location) {
+      if (location.path !== '/virtual/figures/local.png') {
+        return { ok: false as const, error: { code: 'workspace-file/not-found' } }
+      }
       const bytes = await LOCAL_IMAGE_BYTES
       return { ok: true as const, value: { data: bytes } }
     },
   },
+  locate: path => ({ path: `/virtual/${path}` }),
   // The harness wraps URL.createObjectURL to record export downloads; the
   // fixture must use the native factory so it does not join that list.
   createObjectUrl: nativeCreateObjectUrl,

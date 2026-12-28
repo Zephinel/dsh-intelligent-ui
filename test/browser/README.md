@@ -62,7 +62,9 @@ events but not the full DSH Web integration.
   revision's editor is open, no second edit canvas), and that no delete is
   offered when no fallback program exists. Scenario 42 covers image
   sources: workspace-relative, absolute and padded paths render from blob URLs
-  via the mocked `remote.workspaceFiles`, http(s) and inline data images still
+  via the mocked `remote:workspaceFiles` (receiving an explicit
+  `{ path, hostId? }` location resolved against the harness Session cwd),
+  http(s) and inline data images still
   load, a missing file / broken URL / SVG / parent-segment path / empty source
   each show their own error placeholder, an inline data-URI pixel bomb is
   rejected from its header and the error placeholder's accessible name carries

@@ -36,6 +36,9 @@
       "platform": "web"
     }
   },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
   "icon": "./icon.svg",
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -60,7 +60,7 @@ root = Col([Title("Day 1"), Text("09:00 豫园 · 14:00 外滩"), Badge("2 stops
 - 显式给出的图片加载失败时显示**错误占位**（缺失、过大、格式不支持等），不会再拿 alt 去搜一张无关照片；搜索图片只属于 `SearchImage` 组件。
 - path/data 来源的 SVG 暂不支持（会显示错误占位）；`http(s)` 的 SVG URL 仍按浏览器 `<img>` 行为显示（不执行脚本）。`Markdown` 的 `![alt](路径)` 走同一套解析；沙盒 `HtmlView` 里的本地图片暂不支持。
 - 本地图片在渲染时读取当前视图会话的工作区；工作区里文件被移动/删除后需重新渲染页面。导出的单文件 HTML 会把本地图片内联为 data URL，离线可看。
-- 依赖 DSH 0.2.2 的 workspace-files 服务；旧 Host 或缺少该服务时，本地路径显示「当前环境不支持读取本地图片」占位，http(s)/data 图片不受影响。
+- 依赖 DSH 0.4 的 workspace-files 服务（显式 `{ path, hostId? }` 位置，相对路径按会话工作目录解析）；`engines.dsh` 拒绝旧 Host，缺少该服务时本地路径显示「当前环境不支持读取本地图片」占位，http(s)/data 图片不受影响。
 
 ## 编辑已渲染页面
 

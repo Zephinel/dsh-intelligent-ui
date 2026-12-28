@@ -51,6 +51,7 @@ import { styleCatalog } from './styles.ts'
 import { styleActions } from './style-actions.ts'
 import { programsForMessage, type ExportChatSnapshot } from './export-data.ts'
 import { createWorkspaceImageResolver, type WorkspaceImageRemote } from './image-source.ts'
+import { resolveImageLocation, type ImageLocationSessions } from './image-location.ts'
 import type { ImageSourceResolver } from '../shared/image-source.ts'
 import { revisionFallbackMap, revisionFallbacksFor } from './artifact-edit/revision-fallbacks.ts'
 import { registerArtifactEditChip } from './artifact-edit/composer.ts'
@@ -71,7 +72,7 @@ import './index.css'
 export const name = 'intelligent-ui'
 
 /** Services this plugin reads: locale, theme, slots, Session bindings, and command RPC. */
-export const inject = ['locale', 'theme', 'sessions', 'slots', 'uiConversation', 'conversation', 'remote', 'remote.commands']
+export const inject = ['locale', 'theme', 'sessions', 'slots', 'uiConversation', 'conversation', 'remote', 'remote:commands']
 
 /** Stable list id for the Turn-tail contribution. */
 const CARD_ID = 'intelligent-ui'
@@ -134,7 +135,7 @@ export function apply(ctx: ClientContext): void {
   })
   ctx.effect(() => () => updatePrompt.dispose(), 'intelligent-ui: update prompt lifecycle')
 
-  ctx.inject?.(['remote.workspaceFiles'], (scope: unknown) => {
+  ctx.inject?.(['remote:workspaceFiles'], (scope: unknown) => {
     const scoped = scope as {
       readonly remote?: { readonly workspaceFiles?: WorkspaceImageRemote }
       effect?(fn: () => unknown): unknown
@@ -150,7 +151,14 @@ export function apply(ctx: ClientContext): void {
     const resolver: ImageSourceResolver = (path: string) => {
       const remote = workspaceImageRemote
       if (remote === undefined) return Promise.resolve({ ok: false, problem: 'unsupported-host' as const })
-      return createWorkspaceImageResolver(key, { remote })(path)
+      return createWorkspaceImageResolver(key, {
+        remote,
+        locate: imagePath => resolveImageLocation(
+          ctx.sessions as unknown as ImageLocationSessions,
+          key,
+          imagePath,
+        ),
+      })(path)
     }
     imageResolvers.set(key, resolver)
     return resolver

@@ -6,8 +6,8 @@
 
 ## 运行环境与兼容性
 
-- DSH 插件接口按 **0.3.0** 适配，已在 **0.3.0-rc.2**（既有完整验证）与 **0.3.0-rc.4**（0.7.2 的 `npm run check:release` 隔离 Web 启动，以及同时启用官方语音输入的真实 Web GUI 检查）验证（内嵌 UI 需要 **0.2.2-rc.2+** 的 `conversation.chat.markdown.fence` 插槽）；Node、渲染器门禁及 12 个浏览器套件通过。主题切换未在 rc.4 的真实 GUI 中重跑。
-- 构建/测试/发布工作流使用 **Node.js 24**；仓库没有 `engines` 或 `.nvmrc` 版本锁。
+- DSH 插件接口按 **0.4.0** 适配，`engines.dsh` 要求 `^0.4.0-rc.1`，已在 **0.4.0-rc.1** 完成类型、单元测试与构建门禁验证；真实 Web GUI 的逐功能回归尚未在 0.4.0 重跑（最近一次完整 GUI/浏览器套件验证是 0.7.2 的 0.3.0 记录）。内嵌 UI 使用 `conversation.chat.markdown.fence` 插槽。
+- 构建/测试/发布工作流使用 **Node.js 24**；`package.json` 仅以 `engines.dsh` 约束 DSH，仓库没有 Node `engines` 或 `.nvmrc` 版本锁。
 - 已验证平台是 macOS（Web + DSH Desktop）与 Windows（DSH Desktop）；Linux 未验证。
 - 浏览器半边要求部署组合 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 默认包含）；最小自定义 profile 缺少任一时开关和卡片不挂载。
 - 插件详情页依赖 `dsh-settings` / `dsh-client-ui-settings`；交互页面导出依赖 `webServer`。最小 profile 缺少这些服务时对应 UI 不出现。
@@ -19,12 +19,12 @@
 - 模型可能生成不合法的 OpenUI Lang；Host 会返回精确校验错误，通常同一轮内自修（实测 1–2 次），但不能保证成功。
 - 生成提示词约 45 KB（约 11K tokens），仅在开关命中该会话时发送；关闭时工具 schema 和提示词都不出现。Article 页面更长，输出 token 和渲染时间相应增加。
 - 地图底图依赖 OpenFreeMap 瓦片（© OpenMapTiles · OpenStreetMap contributors）与 Esri 的部分瓦片，路线依赖 OSRM demo，搜索图片依赖 Wikipedia/Wikimedia；离线时地图降级为地点列表、搜索图片降级为占位块。
-- `Image` 的显式来源不再用 alt 搜图：本地文件缺失、超过 10 MiB、格式不在 PNG/JPEG/WebP/GIF 白名单（含 SVG）或 http(s) 加载失败时显示错误占位。内嵌 `data:image/…;base64` 上限 512 KiB；像素上限 40 MP（本地文件与内联 `data:` 都从已知的 PNG/JPEG/GIF/WebP 头预解析，未知头回退到加载后检查，极端解压炸弹仍可能在拒绝前占用解码内存；远程图片沿用浏览器行为）；绝对路径由 Host 进程按 workspace-files 读权限读取（该接口不限于工作区，绝对路径可读工作区外文件），换 Host/换设备后可能指向不同文件；图片是渲染时快照，文件变化需重新渲染；Markdown 图片路径含空格/括号时需用 `<>` 包裹。本地图片依赖 DSH 0.2.2 的 workspace-files 服务，旧 Host 显示「当前环境不支持读取本地图片」占位；若该服务在卡片已渲染出错误占位后才注入，需要重新渲染卡片才能重试（resolver 身份稳定，不会自动重试）；`http(s)` 的 SVG URL 仍按浏览器 `<img>` 行为显示（不执行脚本），只有 path/data 来源的 SVG 被拒绝；沙盒 `HtmlView` 内的本地图片不支持。
+- `Image` 的显式来源不再用 alt 搜图：本地文件缺失、超过 10 MiB、格式不在 PNG/JPEG/WebP/GIF 白名单（含 SVG）或 http(s) 加载失败时显示错误占位。内嵌 `data:image/…;base64` 上限 512 KiB；像素上限 40 MP（本地文件与内联 `data:` 都从已知的 PNG/JPEG/GIF/WebP 头预解析，未知头回退到加载后检查，极端解压炸弹仍可能在拒绝前占用解码内存；远程图片沿用浏览器行为）；绝对路径由 Host 进程按 workspace-files 读权限读取（该接口不限于工作区，绝对路径可读工作区外文件），换 Host/换设备后可能指向不同文件；图片是渲染时快照，文件变化需重新渲染；Markdown 图片路径含空格/括号时需用 `<>` 包裹。本地图片通过 DSH 0.4 的 workspace-files 服务读取（传递显式位置 `{ path, hostId? }`，相对路径按会话工作目录解析）；若该服务在卡片已渲染出错误占位后才注入，需要重新渲染卡片才能重试（resolver 身份稳定，不会自动重试）；`http(s)` 的 SVG URL 仍按浏览器 `<img>` 行为显示（不执行脚本），只有 path/data 来源的 SVG 被拒绝；沙盒 `HtmlView` 内的本地图片不支持。
 - KaTeX 依赖 DSH 壳层已加载的全局样式；该样式被移除时 `Math` 会退化为纯文本。
 - `/iui` 的 Host 回复和命令面板描述保持英文；浏览器 UI 文案跟随 DSH 语言，README 截图提供中英双语版本。
 
 - **实验性「回答即文档」**：只是呈现层模拟消息正文——页面仍在轮末的 `render_ui` 结果里，不在消息正文内；复制、搜索和会话导出 Markdown 不包含其正文；文档页没有卡片编辑入口与修订历史；只有 Web 渲染器（Web/Desktop）显示，TUI/headless 等不渲染插件卡片的客户端看不到内容；结果按记录重放，开关只影响新回答。普通解释现在默认使用正文内嵌 UI；这个实验开关只用于「希望整页作为轮末文档」的场景。
-- **正文内嵌 UI（默认）**：只有 Web 渲染器把 `openui` 围栏渲染成页面；TUI/headless 等客户端看到围栏源码。它不需要单独的 inline 开关，普通解释默认就会在正文里内嵌 UI；已写入消息的围栏始终由客户端渲染（即使会话开关之后关闭，和已记录的卡片一样），开关只控制新回答的提示词/工具；只有独立交付物（页面、看板、工具、可编辑结果）才生成轮末卡片；内嵌解释和卡片可以在同一回答里共存（最多一张卡片、内容不重复）。围栏内程序在浏览器端校验和渲染，程序整体无法渲染时显示回退提示（源码仍可展开查看）；只丢失部分内容时保留可用页面并显示紧凑警告；内嵌块没有卡片编辑、修订历史、保存模板、图片/HTML 导出，也不产生 Artifact 血缘。需要 DSH 0.2.2-rc.2+ 的 `conversation.chat.markdown.fence` 插槽，旧 Host 上围栏只显示为代码块；旧的「消息内嵌 UI（实验）」开关已移除。
+- **正文内嵌 UI（默认）**：只有 Web 渲染器把 `openui` 围栏渲染成页面；TUI/headless 等客户端看到围栏源码。它不需要单独的 inline 开关，普通解释默认就会在正文里内嵌 UI；已写入消息的围栏始终由客户端渲染（即使会话开关之后关闭，和已记录的卡片一样），开关只控制新回答的提示词/工具；只有独立交付物（页面、看板、工具、可编辑结果）才生成轮末卡片；内嵌解释和卡片可以在同一回答里共存（最多一张卡片、内容不重复）。围栏内程序在浏览器端校验和渲染，程序整体无法渲染时显示回退提示（源码仍可展开查看）；只丢失部分内容时保留可用页面并显示紧凑警告；内嵌块没有卡片编辑、修订历史、保存模板、图片/HTML 导出，也不产生 Artifact 血缘。使用 `conversation.chat.markdown.fence` 插槽；`engines.dsh` 要求 `^0.4.0-rc.1`，旧 Host 会被拒绝加载，不再提供降级展示；旧的「消息内嵌 UI（实验）」开关已移除。
 
 ## 导出
 

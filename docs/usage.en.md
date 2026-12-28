@@ -60,7 +60,7 @@ Note: this is an experimental whole-document presentation — the page still liv
 - An explicit source that cannot load shows an **error placeholder** (missing, too large, unsupported type) and never searches for an unrelated photo; searching belongs to `SearchImage` only.
 - SVG from a path or data source is not supported (it shows an error placeholder); an `http(s)` SVG URL still renders through the browser's `<img>` behavior (no scripts). Markdown `![alt](path)` uses the same resolver; local images inside a sandboxed `HtmlView` are not supported.
 - Local images are read from the viewing session's workspace at render time; re-render after moving or deleting a file. The single-file HTML export inlines them as data URLs so the page works offline.
-- Requires the workspace-files service from DSH 0.2.2. On an older Host without it, local paths show the "Local images are not supported in this environment" placeholder while http(s)/data sources keep working.
+- Requires the DSH 0.4 workspace-files service with an explicit `{ path, hostId? }` location and relative paths resolved against the Session working directory. `engines.dsh` rejects older Hosts; without the service, local paths show the "Local images are not supported in this environment" placeholder while http(s)/data sources keep working.
 
 ## Edit a rendered page
 

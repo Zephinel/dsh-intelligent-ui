@@ -60,7 +60,14 @@ const toolSource = {
   getSnapshot: () => nodes,
 }
 const chat = { getSnapshot: () => ({ nodes: { turnDataSource: () => toolSource } }) }
-const binding = { ctx: {} }
+const binding = {
+  ctx: {},
+  session: {
+    workingDirectory: () => '/virtual',
+    executionWorkingDirectory: () => '/virtual',
+    projections: { faceOf: () => ({ getSnapshot: () => null }) },
+  },
+}
 
 interface Occurrence {
   occurrenceId: number
@@ -699,20 +706,20 @@ apply({
     if (deps.includes('inputTriggers')) {
       callback({ inputTriggers: { registerSource: (source: unknown) => { w.__chipSource = source; return () => {} } } })
     }
-    if (deps.includes('remote.workspaceFiles')) {
+    if (deps.includes('remote:workspaceFiles')) {
       callback({
         remote: {
           workspaceFiles: {
-            async stat(_sessionId: string, path: string) {
-              const bytes = (w.__workspaceImages as Record<string, Uint8Array>)[path]
+            async stat(_sessionId: string, location: { path: string }) {
+              const bytes = (w.__workspaceImages as Record<string, Uint8Array>)[location.path]
               return bytes === undefined
                 ? { ok: false, error: { code: 'workspace-file/not-found' } }
                 : { ok: true, value: { bytes: bytes.byteLength } }
             },
-            async readBytes(_sessionId: string, path: string) {
-              const delay = (w.__workspaceImageDelayPaths as Record<string, number>)[path]
+            async readBytes(_sessionId: string, location: { path: string }) {
+              const delay = (w.__workspaceImageDelayPaths as Record<string, number>)[location.path]
               if (delay !== undefined) await new Promise(resolve => setTimeout(resolve, delay))
-              const bytes = (w.__workspaceImages as Record<string, Uint8Array>)[path]
+              const bytes = (w.__workspaceImages as Record<string, Uint8Array>)[location.path]
               return bytes === undefined
                 ? { ok: false, error: { code: 'workspace-file/not-found' } }
                 : { ok: true, value: { data: bytes } }

@@ -2853,7 +2853,7 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
   // images, and explicit failures that must not fall back to a searched photo.
   const TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
   await writeFile(join(temp, 'pixel.png'), Buffer.from(TINY_PNG, 'base64'))
-  await read(`window.__workspaceImages = {}; window.__workspaceImages['figures/att01.png'] = Uint8Array.from(atob(${JSON.stringify(TINY_PNG)}), c => c.charCodeAt(0)); window.__workspaceImages['figures/with space.png'] = window.__workspaceImages['figures/att01.png']; window.__workspaceImages['/virtual/att02.png'] = window.__workspaceImages['figures/att01.png']`)
+  await read(`window.__workspaceImages = {}; window.__workspaceImages['/virtual/figures/att01.png'] = Uint8Array.from(atob(${JSON.stringify(TINY_PNG)}), c => c.charCodeAt(0)); window.__workspaceImages['/virtual/figures/with space.png'] = window.__workspaceImages['/virtual/figures/att01.png']; window.__workspaceImages['/virtual/att02.png'] = window.__workspaceImages['/virtual/figures/att01.png']`)
   await read(`window.__searches = []; window.__origFetch = window.fetch; window.fetch = (url, opts) => { const text = String(url); if (text.includes('wikipedia.org') || text.includes('commons.wikimedia.org')) window.__searches.push(text); return window.__origFetch(url, opts) }`)
   const httpImage = `${server.url}pixel.png`
   const brokenHttp = `${server.url}missing.png`
@@ -2970,7 +2970,7 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
 
   // 45. The HTML page export waits only for local readers: a pending local file
   // must settle, while an outstanding image search must not add the 12.5s wait.
-  await read(`window.__workspaceImages['figures/slow.png'] = window.__workspaceImages['figures/att01.png']; window.__workspaceImageDelayPaths['figures/slow.png'] = 1200`)
+  await read(`window.__workspaceImages['/virtual/figures/slow.png'] = window.__workspaceImages['/virtual/figures/att01.png']; window.__workspaceImageDelayPaths['/virtual/figures/slow.png'] = 1200`)
   const slowProgram = 'root = Col([Title("慢速本地图"), Image("figures/slow.png", "Slow local"), SearchImage("slow search photo", 1.2)])'
   await read(`window.__addCard('slow-call-1', '慢速本地图', ${JSON.stringify(slowProgram)})`)
   await wait(`!!document.querySelector('[data-dsh-iui-call-id="slow-call-1"] [data-iui-image-pending]')`, 'slow local image pending')
@@ -2982,7 +2982,7 @@ main { margin:24px auto; max-width:var(--dsh-chat-content-width); }
   check(settleMs >= 450, true, 'the local-image settle waits for the outstanding local read')
   check(settleMs < 2800, true, 'the local-image settle ignores the outstanding image search instead of the full deadline')
   check(await count('[data-dsh-iui-call-id="slow-call-1"] .iui-image img[data-iui-image-src="figures/slow.png"]'), 1, 'the waited local image resolved to a blob URL')
-  await read('delete window.__workspaceImageDelayPaths["figures/slow.png"]')
+  await read('delete window.__workspaceImageDelayPaths["/virtual/figures/slow.png"]')
 
   // 46. Falling back to the initial revision borrows its temporary style for
   // rendering, but Save/Adjust need a real result snapshot and stay hidden.

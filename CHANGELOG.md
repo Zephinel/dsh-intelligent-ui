@@ -7,6 +7,10 @@ been published yet.
 
 ## [Unreleased]
 
+### Fixed
+
+- **DSH 0.4.0-rc.1 compatibility.** Local workspace images now call `workspaceFiles.stat` / `readBytes` with the 0.4 explicit `WorkspaceLocation { path, hostId? }` signature: relative model-authored paths resolve against the Session working directory, and a remote execution host carries its `hostId`. The client inject declarations use `remote:commands` and `remote:workspaceFiles` instead of the dotted associated keys that 0.4 only normalizes silently, and `engines.dsh` now requires `^0.4.0-rc.1`. Added `test/client/image-location.test.mjs` and updated the image-source contract tests. Review follow-up repaired the export and artifact-edit browser harnesses for the explicit location and colon inject key, restored their E2E coverage (`export-image` and `artifact-edit` re-run and pass), refreshed the current architecture text, and expanded path/host edge-case coverage. Gate: Node **907/907** = Host **327** + Client **540** + packaging **40**; `tsc --noEmit` passes; build host **904.3 kB**, client **4.21 MB** (js 3.97 / CSS 249.3 kB); pack **71** files, non-build **3,911,690** bytes; the full 12/12 browser-suite record remains 0.7.2 on DSH 0.3.0 (not re-run on 0.4.0), while the affected suites were re-run after this fix.
+
 ## [0.7.2] - 2026-12-22
 
 ### Fixed

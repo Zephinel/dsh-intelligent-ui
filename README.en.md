@@ -6,7 +6,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@zephinel/dsh-intelligent-ui?label=npm)](https://www.npmjs.com/package/@zephinel/dsh-intelligent-ui)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.3.0-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
+[![DSH](https://img.shields.io/badge/DSH-0.4.0--rc.1-4f46e5)](https://www.npmjs.com/package/@deepseek-ai/dsh)
 [![publish](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml/badge.svg)](https://github.com/Zephinel/dsh-intelligent-ui/actions/workflows/publish.yml)
 
 **Let DeepSeek Harness (DSH) answers grow interactive UI right inside them.** Explanations and analyses stay Markdown with interactive diagrams, charts or widgets embedded directly mid-answer; when you want a standalone itinerary, dashboard, form or quiz, the turn ends with an editable, exportable, savable interactive page. Ported from [Open Intelligent UI](https://github.com/thesysdev/open-intelligent-ui) (MIT) on [OpenUI Lang 1.0](https://openui.com), with an Agent Skill (`intelligent-ui`) registered automatically.
@@ -40,7 +40,7 @@ Explain the difference between a harness and a model        # embeds interactive
 Plan two days in Shanghai, with checkboxes and adjustments  # delivers an editable turn-tail page card
 ```
 
-Inline UI needs the `conversation.chat.markdown.fence` slot from DSH 0.2.2-rc.2+; an older Host keeps the inline programs as code blocks. Install sources, uninstall, version switching and troubleshooting: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#installation).
+This package requires DSH `^0.4.0-rc.1` (`engines.dsh`); inline UI uses the `conversation.chat.markdown.fence` slot. Install sources, uninstall, version switching and troubleshooting: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#installation).
 
 ## What it looks like
 
@@ -100,9 +100,9 @@ node scripts/install.mjs   # install into the web profile
 dsh web
 ```
 
-Environment: DSH 0.3.0 plugin API (validated on `0.3.0-rc.2` and `0.3.0-rc.4`; inline UI needs the `conversation.chat.markdown.fence` slot from `0.2.2-rc.2+`), Node 24 (with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included in DSH Web 0.3.0). There is no watch server: run `npm run build` and restart DSH after changes.
+Environment: DSH `^0.4.0-rc.1` (this version is validated on `0.4.0-rc.1`; inline UI uses the `conversation.chat.markdown.fence` slot), Node `^24.22.3 || >=26.13.1` (the DSH 0.4 runtime requirement; with npm), pnpm and Git; the browser half uses `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included in DSH Web 0.4.0). There is no watch server: run `npm run build` and restart DSH after changes.
 
-Current verification: Node tests **893/893** (Host 327, Client 526, packaging 40); **12/12** browser suites pass, including **944** checks in the Artifact block-editing suite, **75** checks in the nested edit-renderer suite and **76** image-export assertions. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
+Current verification: Node tests **907/907** (Host 327, Client 540, packaging 40); the full **12/12** browser-suite passing record comes from 0.7.2 on DSH 0.3.0 (not re-run on 0.4.0); after the compatibility fix the affected suites were re-run and pass, including **944** checks in the Artifact block-editing suite and **76** image-export assertions, while the **75** checks in the nested edit-renderer suite retain the 0.7.2 record. Full commands and history: [Development and deployment](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/development.en.md#development) and [verification record](https://github.com/Zephinel/dsh-intelligent-ui/blob/main/docs/verification.en.md).
 
 ## Contributing
 

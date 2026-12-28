@@ -8,15 +8,15 @@
 
 ## 安装
 
-需要 DSH 0.3.0（`dsh` CLI）与 Node 24。浏览器半边还要求部署组合了 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 0.3.0 默认包含；缺少任一时开关和卡片不会挂载，Host 工具与提示词不受影响）。
+需要 DSH `^0.4.0-rc.1`（`dsh` CLI，按 0.4.0-rc.1 验证）与 Node `^24.22.3 || >=26.13.1`（DSH 0.4 的运行时要求）。浏览器半边还要求部署组合了 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 0.4.0 默认包含；缺少任一时开关和卡片不会挂载，Host 工具与提示词不受影响）。
 
-安装 DSH CLI 并确认工具版本（仓库没有 `engines` 或 `.nvmrc` 版本锁，需自行选用 Node 24；Host 的 Node 22 编译目标不代表整个工具链已在 Node 22 验证。Git 仅获取源码时需要，未指定最低版本）：
+安装 DSH CLI 并确认工具版本（`package.json` 的 `engines.dsh` 限定 DSH `^0.4.0-rc.1`；仓库没有 Node `engines` 或 `.nvmrc` 版本锁，需自行选用 Node `^24.22.3 || >=26.13.1`；Host 的 Node 22 编译目标不代表整个工具链已在 Node 22 验证。Git 仅获取源码时需要，未指定最低版本）：
 
 ```bash
 npm install -g @deepseek-ai/dsh
-node --version   # v24.x
+node --version   # v24.22.3+ or v26.13.1+
 npm --version
-dsh --version    # 已验证：0.3.0-rc.4（及 0.3.0-rc.2）；内嵌 UI 需要 0.2.2-rc.2+ 的 fence 插槽
+dsh --version    # 已验证：0.4.0-rc.1；内嵌 UI 使用 conversation.chat.markdown.fence 插槽
 ```
 
 `dsh plugin` 把参数转发给 pnpm，因此 pnpm 必须在 PATH 上；缺少时 DSH 会报 `pnpm was not found`。

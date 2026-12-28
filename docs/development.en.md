@@ -8,15 +8,15 @@ This page expands the installation and development details summarised in the REA
 
 ## Installation
 
-Requires DSH 0.3.0 (the `dsh` CLI) and Node 24. The browser half additionally requires a deployment that composes `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included by default in DSH Web 0.3.0; without either the switch and card do not mount, while the Host tool and prompt keep working).
+Requires DSH `^0.4.0-rc.1` (the `dsh` CLI, validated on 0.4.0-rc.1) and Node `^24.22.3 || >=26.13.1` (the DSH 0.4 runtime requirement). The browser half additionally requires a deployment that composes `@deepseek-ai/dsh-client-locale` and the theme service `@deepseek-ai/dsh-client-ui-theme` (both included by default in DSH Web 0.4.0; without either the switch and card do not mount, while the Host tool and prompt keep working).
 
-Install the DSH CLI and confirm the tool versions (the repository has no `engines` or `.nvmrc` pin, so pick Node 24 yourself; the Host's Node 22 build target does not mean the whole toolchain was verified on Node 22. Git is only needed to get the source, and no minimum version is specified):
+Install the DSH CLI and confirm the tool versions (`package.json` `engines.dsh` requires DSH `^0.4.0-rc.1`; the repository has no Node `engines` or `.nvmrc` pin, so pick Node `^24.22.3 || >=26.13.1` yourself; the Host's Node 22 build target does not mean the whole toolchain was verified on Node 22. Git is only needed to get the source, and no minimum version is specified):
 
 ```bash
 npm install -g @deepseek-ai/dsh
-node --version   # v24.x
+node --version   # v24.22.3+ or v26.13.1+
 npm --version
-dsh --version    # validated: 0.3.0-rc.4 (and 0.3.0-rc.2); inline UI needs the fence slot in 0.2.2-rc.2+
+dsh --version    # validated: 0.4.0-rc.1; inline UI uses the conversation.chat.markdown.fence slot
 ```
 
 `dsh plugin` forwards to pnpm, so pnpm must be on PATH; without it DSH reports `pnpm was not found`.

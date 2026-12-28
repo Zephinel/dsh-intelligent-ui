@@ -19,6 +19,15 @@ import {
 } from '../../src/shared/image-source.ts'
 import { createWorkspaceImageResolver } from '../../src/client/image-source.ts'
 
+/** Construct a resolver with the Session-bound location resolver production uses. */
+function resolverFor(remote, options = {}) {
+  return createWorkspaceImageResolver('s', {
+    remote,
+    locate: path => ({ path }),
+    ...options,
+  })
+}
+
 /** Valid PNG header plus filler bytes. */
 function pngBytes(length = 32) {
   const bytes = new Uint8Array(length)
@@ -164,13 +173,13 @@ function fakeRemote({ bytes = pngBytes(), size, readError, statError } = {}) {
   return {
     calls,
     remote: {
-      async stat(_sessionId, path) {
-        calls.push(['stat', path])
+      async stat(_sessionId, location) {
+        calls.push(['stat', location])
         if (statError !== undefined) return { ok: false, error: { code: statError } }
         return { ok: true, value: size === undefined ? {} : { bytes: size } }
       },
-      async readBytes(_sessionId, path, options) {
-        calls.push(['readBytes', path, options])
+      async readBytes(_sessionId, location, options) {
+        calls.push(['readBytes', location, options])
         if (readError !== undefined) return { ok: false, error: { code: readError } }
         return { ok: true, value: { data: bytes } }
       },
@@ -183,6 +192,7 @@ test('reads a workspace image into a blob URL and revokes it', async () => {
   const revoked = []
   const resolver = createWorkspaceImageResolver('session-1', {
     remote,
+    locate: path => ({ hostId: 'host-1', path: `/workspace/${path}` }),
     createObjectUrl: () => 'blob:test-image',
     revokeObjectUrl: url => revoked.push(url),
   })
@@ -191,43 +201,41 @@ test('reads a workspace image into a blob URL and revokes it', async () => {
   assert.equal(result.ok ? result.url : '', 'blob:test-image')
   result.ok && result.revoke?.()
   assert.deepEqual(revoked, ['blob:test-image'])
-  assert.deepEqual(calls[0], ['stat', 'figures/att01.png'])
-  assert.deepEqual(calls[1], ['readBytes', 'figures/att01.png', {}])
+  assert.deepEqual(calls[0], ['stat', { hostId: 'host-1', path: '/workspace/figures/att01.png' }])
+  assert.deepEqual(calls[1], ['readBytes', { hostId: 'host-1', path: '/workspace/figures/att01.png' }, {}])
 })
 
 test('maps read failures and caps to placeholder problems', async () => {
-  const over = createWorkspaceImageResolver('s', { remote: fakeRemote({ size: MAX_IMAGE_FILE_BYTES + 1 }).remote })
+  const over = resolverFor(fakeRemote({ size: MAX_IMAGE_FILE_BYTES + 1 }).remote)
   assert.deepEqual(await over('a.png'), { ok: false, problem: 'too-large' })
 
-  const missing = createWorkspaceImageResolver('s', { remote: fakeRemote({ readError: 'workspace-file/not-found' }).remote })
+  const missing = resolverFor(fakeRemote({ readError: 'workspace-file/not-found' }).remote)
   assert.deepEqual(await missing('a.png'), { ok: false, problem: 'unavailable' })
 
-  const notImage = createWorkspaceImageResolver('s', { remote: fakeRemote({ bytes: new TextEncoder().encode('hello') }).remote })
+  const notImage = resolverFor(fakeRemote({ bytes: new TextEncoder().encode('hello') }).remote)
   assert.deepEqual(await notImage('a.txt'), { ok: false, problem: 'type-unsupported' })
 
-  const hostLimit = createWorkspaceImageResolver('s', { remote: fakeRemote({ readError: 'workspace-file/too-large' }).remote })
+  const hostLimit = resolverFor(fakeRemote({ readError: 'workspace-file/too-large' }).remote)
   assert.deepEqual(await hostLimit('a.png'), { ok: false, problem: 'too-large' })
 
   const oversizedBytes = pngBytes(MAX_IMAGE_FILE_BYTES + 1)
-  const postRead = createWorkspaceImageResolver('s', {
-    remote: fakeRemote({ bytes: oversizedBytes }).remote,
+  const postRead = resolverFor(fakeRemote({ bytes: oversizedBytes }).remote, {
     createObjectUrl: () => 'blob:too-big',
   })
   assert.deepEqual(await postRead('big.png'), { ok: false, problem: 'too-large' })
 })
 
 test('maps SVG bytes and header-oversized images to typed problems', async () => {
-  const svg = createWorkspaceImageResolver('s', {
-    remote: fakeRemote({ bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>') }).remote,
-  })
+  const svg = resolverFor(
+    fakeRemote({ bytes: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"></svg>') }).remote,
+  )
   assert.deepEqual(await svg('diagram.svg'), { ok: false, problem: 'svg-unsupported' })
 
   const huge = new Uint8Array(24)
   huge.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
   huge.set([0x00, 0x01, 0x00, 0x00], 16) // 65536
   huge.set([0x00, 0x01, 0x00, 0x00], 20) // 65536 -> 4.3 G-pixel bomb
-  const resolver = createWorkspaceImageResolver('s', {
-    remote: fakeRemote({ bytes: huge }).remote,
+  const resolver = resolverFor(fakeRemote({ bytes: huge }).remote, {
     createObjectUrl: () => 'blob:bomb',
   })
   assert.deepEqual(await resolver('bomb.png'), { ok: false, problem: 'too-large' })
@@ -235,15 +243,22 @@ test('maps SVG bytes and header-oversized images to typed problems', async () =>
 
 test('rejects paths that violate the shared policy before any read', async () => {
   const { remote, calls } = fakeRemote()
-  const resolver = createWorkspaceImageResolver('s', { remote })
+  const resolver = resolverFor(remote)
   assert.deepEqual(await resolver('figures/../x.png'), { ok: false, problem: 'path-escape' })
   assert.deepEqual(await resolver('figures/\u0000.png'), { ok: false, problem: 'path-invalid' })
   assert.equal(calls.length, 0)
 })
 
 test('a Remote without readBytes degrades to the unsupported-host problem', async () => {
-  const resolver = createWorkspaceImageResolver('s', { remote: { stat: async () => ({ ok: true, value: {} }) } })
+  const resolver = resolverFor({ stat: async () => ({ ok: true, value: {} }) })
   assert.deepEqual(await resolver('a.png'), { ok: false, problem: 'unsupported-host' })
+})
+
+test('an unresolvable image location fails before any Remote read', async () => {
+  const { remote, calls } = fakeRemote()
+  const resolver = createWorkspaceImageResolver('s', { remote, locate: () => undefined })
+  assert.deepEqual(await resolver('a.png'), { ok: false, problem: 'unavailable' })
+  assert.equal(calls.length, 0)
 })
 
 test('image caps stay in a sane range', () => {

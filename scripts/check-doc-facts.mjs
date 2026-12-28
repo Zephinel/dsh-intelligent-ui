@@ -61,13 +61,13 @@ export function verifyFacts(facts, read) {
       expectMatch(file, new RegExp(`Artifact 区块编辑套件 \\*\\*${facts.artifactEditChecks}\\*\\* 条检查`), `artifact-edit ${facts.artifactEditChecks} checks`)
       expectMatch(file, new RegExp(`嵌套编辑渲染套件 \\*\\*${facts.nestedRendererChecks}\\*\\* 条检查`), `nested renderer ${facts.nestedRendererChecks} checks`)
       expectMatch(file, new RegExp(`图片导出 \\*\\*${facts.imageExportChecks}\\*\\* 条断言`), `image export ${facts.imageExportChecks} assertions`)
-      expectMatch(file, new RegExp(`浏览器 \\*\\*${facts.browserSuites}/${facts.browserSuites}\\*\\* 套件通过`), `${facts.browserSuites}/${facts.browserSuites} browser suites`)
+      expectMatch(file, new RegExp(`浏览器套件完整 \\*\\*${facts.browserSuites}/${facts.browserSuites}\\*\\* 通过记录`), `${facts.browserSuites}/${facts.browserSuites} browser-suite record`)
     } else {
       expectMatch(file, new RegExp(`Host ${facts.host}, Client ${facts.client}, packaging ${facts.packaging}`), 'Host/Client/packaging split')
       expectMatch(file, new RegExp(`\\*\\*${facts.artifactEditChecks}\\*\\* checks in the Artifact block-editing suite`), `artifact-edit ${facts.artifactEditChecks} checks`)
       expectMatch(file, new RegExp(`\\*\\*${facts.nestedRendererChecks}\\*\\* checks in the nested edit-renderer suite`), `nested renderer ${facts.nestedRendererChecks} checks`)
       expectMatch(file, new RegExp(`\\*\\*${facts.imageExportChecks}\\*\\* image-export assertions`), `image export ${facts.imageExportChecks} assertions`)
-      expectMatch(file, new RegExp(`\\*\\*${facts.browserSuites}/${facts.browserSuites}\\*\\* browser suites`), `${facts.browserSuites}/${facts.browserSuites} browser suites`)
+      expectMatch(file, new RegExp(`\\*\\*${facts.browserSuites}/${facts.browserSuites}\\*\\* browser-suite passing record`), `${facts.browserSuites}/${facts.browserSuites} browser-suite record`)
     }
   }
 

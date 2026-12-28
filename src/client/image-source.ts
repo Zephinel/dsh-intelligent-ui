@@ -19,6 +19,7 @@ import {
   type ImageSourceProblem,
   type ImageSourceResolver,
 } from '../shared/image-source.ts'
+import type { WorkspaceImageLocation } from './image-location.ts'
 
 /** One Remote result envelope, as the DSH client returns it. */
 export interface WorkspaceImageRemoteResult<Value> {
@@ -29,10 +30,10 @@ export interface WorkspaceImageRemoteResult<Value> {
 
 /** The slice of the `workspaceFiles` client Remote this module reads. */
 export interface WorkspaceImageRemote {
-  stat?(sessionId: string, path: string, signal?: AbortSignal): Promise<WorkspaceImageRemoteResult<{ readonly bytes?: number }>>
+  stat?(sessionId: string, location: WorkspaceImageLocation, signal?: AbortSignal): Promise<WorkspaceImageRemoteResult<{ readonly bytes?: number }>>
   readBytes?(
     sessionId: string,
-    path: string,
+    location: WorkspaceImageLocation,
     options: { readonly range?: { readonly offset: number; readonly length: number } },
     signal?: AbortSignal,
   ): Promise<WorkspaceImageRemoteResult<{ readonly data?: Uint8Array }>>
@@ -41,6 +42,8 @@ export interface WorkspaceImageRemote {
 /** Injectable platform pieces, so the reader is testable under Node. */
 export interface WorkspaceImageReaderDeps {
   readonly remote: WorkspaceImageRemote
+  /** Resolve the model-authored path to the explicit location the Host RPC takes. */
+  readonly locate: (path: string) => WorkspaceImageLocation | undefined
   /** Blob URL factory; defaults to `URL.createObjectURL`. */
   readonly createObjectUrl?: (blob: Blob) => string
   /** Blob URL releaser; defaults to `URL.revokeObjectURL`. */
@@ -92,15 +95,17 @@ export function createWorkspaceImageResolver(sessionId: string, deps: WorkspaceI
     const readBytes = deps.remote.readBytes
     if (readBytes === undefined) return { ok: false, problem: 'unsupported-host' }
     try {
+      const location = deps.locate(path)
+      if (location === undefined) return { ok: false, problem: 'unavailable' }
       // Size is checked before the complete read; the Remote's own complete-file
       // cap (32 MiB by default) still bounds a backend that reports no size.
       const stat = deps.remote.stat === undefined
         ? undefined
-        : await bounded(signal => deps.remote.stat!(sessionId, path, signal), timeoutMs)
+        : await bounded(signal => deps.remote.stat!(sessionId, location, signal), timeoutMs)
       if (stat !== undefined && !stat.ok) return { ok: false, problem: problemForCode(stat.error?.code) }
       const size = stat?.value?.bytes
       if (typeof size === 'number' && size > MAX_IMAGE_FILE_BYTES) return { ok: false, problem: 'too-large' }
-      const result = await bounded(signal => readBytes.call(deps.remote, sessionId, path, {}, signal), timeoutMs)
+      const result = await bounded(signal => readBytes.call(deps.remote, sessionId, location, {}, signal), timeoutMs)
       if (!result.ok) return { ok: false, problem: problemForCode(result.error?.code) }
       const data = result.value?.data
       if (!(data instanceof Uint8Array) || data.byteLength === 0) return { ok: false, problem: 'unavailable' }
