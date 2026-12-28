@@ -12,7 +12,7 @@
 - 组件总览页、旧金山行程、咖啡计算器、SVG 折纸教程均正常渲染；照片（Wikipedia/Wikimedia）、MapLibre 地图 + pin、图表、表单、计时器、翻转卡、撒花、HtmlView 动画可用。
 - 交互：勾选时间线计数更新、SegmentedControl 联动、表单与按钮状态正常；暗色主题自动切换。
 - 响应式：390 / 546 / 768 / 1092 px 下无横向溢出（补齐了组件库依赖的 `box-sizing` 作用域 reset）。
-- 测试（实时子项）：最新 `main` 与当前发布版本（`0.7.1`）的门禁计数见文末最新验证记录与 `docs/current-facts.json`；下方各版本/早期记录保留为历史。
+- 测试（实时子项）：最新 `main` 与当前发布版本（`0.7.3`）的门禁计数见文末最新验证记录与 `docs/current-facts.json`；下方各版本/早期记录保留为历史。
 - **Agent Skill 端到端**：在真实 DSH 会话里模型调用 `skill { name: "intelligent-ui" }` 成功加载 `<skill_content>`（15 KB 正文 + references 基目录提示），随后按技能用 `render_ui` 生成并渲染了验证页。
 - **bundle 安装链路**：用 `npm pack` 产物在一次性 profile（`~/.dsh/profiles/zbundle-test`，依赖 `file:/tmp/…tgz` + `dsh.profile.bundles`）里安装，`dsh --profile zbundle-test --dump-config` 退出 0，输出出现 `# == @zephinel/dsh-intelligent-ui` 与插入行 `id: intelligent-ui / name: '@zephinel/dsh-intelligent-ui'`（验证后已清理）。
 - **三档开关端到端（0.2.1 时代记录）**：默认「关闭」请求里没有 `render_ui`、提示词为空；选「仅本会话」后本会话请求带工具与提示词并渲染出卡片，而新开会话仍是关闭；选「全部会话」后新开会话直接带工具与提示词；选「关闭」后文件清空、新会话再次无工具无提示词；两个标签页之间控件状态通过 BroadcastChannel 同步；状态文件 `{ "global": false, "sessions": [] }` 与投影行为符合预期。0.3 的会话开关/样式覆盖与 Article 页面尚待实机验证。
@@ -1392,3 +1392,9 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 - **测试**：`panel-width` 新增“元素自身偏好 + 拖动后重新拟合”回归用例（共 15 条）；`artifact-edit` 浏览器 harness 现在给 composer overlay anchor 加变量重置、在内容元素自身写用户宽度，并新增 draft dock 跟随卡片宽度的断言，**945 checks** 通过。
 - **门禁（2026-12-28，Node v24.24.0，DSH 0.4.0-rc.1）**：`npm run check` 通过；Node **908/908** = Host **327** + Client **541** + packaging **40**；`tsc --noEmit` 通过；构建 host **904.3 kB**、client **4.21 MB**（js 3.97 / CSS 249.2 kB）；pack **71** 文件，非构建 **3,911,690** 字节；`artifact-edit` **945 checks** 通过，完整浏览器 **12/12** 套件记录仍来自 0.7.2 的 DSH 0.3.0（本轮未在 0.4.0 重跑）。
 - **边界**：本轮只重跑了静态 `artifact-edit` harness，未重跑其余浏览器套件；真实 DSH Web 中的编辑宽度仍需重启/重载后人工确认。
+
+## 2026-12-28 — 0.7.3 发布准备
+
+- **版本与文档**：将 `package.json` / `package-lock.json` 升至 **0.7.3**，把 `Unreleased` 条目归入 `## [0.7.3] - 2026-12-28`，并新增 `release-notes/0.7.3.md` / `.en.md`（各 3 条 Highlights）。README 对、开发文档对、随包 `skills/intelligent-ui/references/integration.md` 的安装 pin、版本声明、DSH 要求（`^0.4.0-rc.1`）、`allow-version` 示例与维护参考同步到 0.7.3；README 状态行说明本版适配 DSH 0.4。重新测量打包清单并更新 `docs/current-facts.json`（packed 6,293,503、unpacked 13,409,463、non-build 3,911,578）、CHANGELOG 与架构文档对中的门禁引用。
+- **门禁**：`npm run check` PASS；Node **908/908** = Host **327** + Client **541** + packaging **40**；`tsc --noEmit` 通过；构建 host **904.3 kB**、client **4.21 MB**（js 3.97 / css 249.2 kB）；pack **71** 文件，非构建 **3,911,578** 字节；`artifact-edit` **945 checks**、嵌套编辑渲染 **75** checks、图片导出 **76** 条断言；浏览器完整 **12/12** 套件记录仍来自 0.7.2 的 DSH 0.3.0（本轮未在 0.4.0 重跑，兼容修复后已重跑受影响的 `artifact-edit` 与 `export-image`）；`check:docs-install`（`@zephinel/dsh-intelligent-ui@0.7.3` in 5 docs）、`check:docs-facts`、`check:docs-links`、`check:pack-facts`、`check:release-notes`、`check:release` 通过。
+- **证据边界**：本次发布准备只改版本、CHANGELOG、发布说明与文档；产品代码沿用已通过 DSH 0.4 兼容修复及复审的 `main` 树。真实 DSH 0.4 GUI 中的编辑宽度与工作区图片仍需人工复验；市场索引状态不作当前版本声明，发布后再记录实际观察值。
