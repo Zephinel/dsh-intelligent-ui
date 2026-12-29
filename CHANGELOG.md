@@ -7,6 +7,8 @@ been published yet.
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-29
+
 ### Fixed
 
 - **DSH 0.4 Host routes register again.** Removed the obsolete `connection.requestRejection` guards and callbacks from the five route modules. Their eight API routes now share one `webServer` + `connection` registration contract that relies on DSH 0.4's default `auth: 'required'` handler policy and connection's `webserver/authorize` fence while preserving exact Node handlers, `DELETE`, and bounded POST body reads. The two standalone export asset routes in `src/host/index.ts` remain on `webServer`-only registration and are protected by the same WebServer default `auth: 'required'` policy plus connection's authorize listener. The system-prompt section now reads `context.session?.id` before the legacy `context.agent` fallback, with a session-only prompt regression test. Host route tests use the 0.4 connection shape, and a new `test/host/dsh04-route-registration.test.mjs` regression covers all route registrations plus DELETE. Gate: Node **910/910** = Host **329** + Client **541** + packaging **40**; `tsc --noEmit` passes; build host **903 kB**, client **4.21 MB** (js 3.97 / CSS 249.2 kB); pack **71** files, non-build **3,911,833** bytes.
