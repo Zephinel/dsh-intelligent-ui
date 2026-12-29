@@ -1429,3 +1429,4 @@ Composer「显示样式」面板接入与设置页相同的模板交换入口：
 - **市场观察**：发布后 Awesome DSH Plugin jsDelivr 目录仍列出本包 `0.7.2`，`dshopen.org` 仍列出 `0.7.3`；文档只写刷新策略，不声称市场已有 0.7.4。发布后独立验证另行记录。
 - **门禁**：Node **910/910** = Host **329** + Client **541** + packaging **40**；`tsc --noEmit` 通过；构建 host **903 kB**、client **4.21 MB**（js 3.97 / CSS 249.2 kB）；pack **71** 文件，非构建 **3,911,833** 字节；`artifact-edit` **945 checks**、嵌套编辑渲染 **75** checks、图片导出 **76** 条断言；**12/12** 浏览器套件在 release 证据 CI 中通过；`check:docs-install` / `check:docs-facts` / `check:docs-links` / `check:pack-facts` / `check:release-notes` 通过；`check:release` PASS（71 packaged files）。
 - **残余边界**：打包的 README 对仍保守地写完整 12/12 浏览器记录来自 0.7.2；真实 DSH 0.4 GUI 的逐功能手工复验仍待完成。
+- **发布后独立验证**：fresh-context 只读 `iui-postpublish-verifier-074` 对 tag `v0.7.4`、registry/provenance、tag 固定的 notes、GitHub Release、`check:published-install` 与 `46c4b30` 发布记录返回 **PASS**；仅 MINOR 为打包 README 仍保守写完整 12/12 记录来自 0.7.2、以及真实 DSH 0.4 GUI 逐功能手工回归仍待完成，均已在发布记录中披露；无 BLOCKER/MAJOR。仓库文件未被修改。
