@@ -261,7 +261,7 @@ git push origin v<version>
 
 `publish.yml` 会拒绝 tag 说明不含 `Release-Verification: PASS` 的推送；该行是流程记录，不是独立性的密码学证明。
 
-7. 在 GitHub 创建 Release 页面，标题写 `<version> — YYYY-MM-DD`（例如 `0.7.4 — 2026-12-28`），正文可复用 `release-notes/<version>.md` 的 Highlights；npm publish 由 tag 触发，Release 页面需单独创建。发布后由**新的**独立 subagent 只读复核 registry、tag、Release、tag 固定的 notes 与 `npm run check:published-install`（该检查会下载已发布 tarball，扫描 README 对与随包 integration 的安装命令）；结论写入验证记录。
+7. 在 GitHub 创建 Release 页面，标题写 `<version> — YYYY-MM-DD`（例如 `0.7.4 — 2026-12-29`），正文可复用 `release-notes/<version>.md` 的 Highlights；npm publish 由 tag 触发，Release 页面需单独创建。发布后由**新的**独立 subagent 只读复核 registry、tag、Release、tag 固定的 notes 与 `npm run check:published-install`（该检查会下载已发布 tarball，扫描 README 对与随包 integration 的安装命令）；结论写入验证记录。
 
 > 发布操作由主 Agent 执行，验证由独立 subagent 执行；主 Agent 不得用自测结果替代 verifier 的 PASS，也不得在 PASS 前打 tag 或宣布发布。
 

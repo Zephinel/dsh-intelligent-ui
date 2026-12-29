@@ -261,7 +261,7 @@ git push origin v<version>
 
 `publish.yml` rejects a tag whose message has no `Release-Verification: PASS` record; the line is a process record, not cryptographic proof of independence.
 
-7. create a GitHub Release page titled `<version> — YYYY-MM-DD` (for example `0.7.4 — 2026-12-28`) with a short summary (its body can reuse the highlights from `release-notes/<version>.md`). npm publish is triggered by the tag; the Release page is created separately. After publish, a **fresh** independent subagent verifies the registry, tag, Release, tag-pinned notes and `npm run check:published-install` (which downloads the published tarball and scans the README pair and shipped integration install commands), and its verdict is recorded.
+7. create a GitHub Release page titled `<version> — YYYY-MM-DD` (for example `0.7.4 — 2026-12-29`) with a short summary (its body can reuse the highlights from `release-notes/<version>.md`). npm publish is triggered by the tag; the Release page is created separately. After publish, a **fresh** independent subagent verifies the registry, tag, Release, tag-pinned notes and `npm run check:published-install` (which downloads the published tarball and scans the README pair and shipped integration install commands), and its verdict is recorded.
 
 > The main agent performs the release operations; an independent subagent performs verification. The main agent must not substitute its own results for the verifier's PASS, and must not tag or announce before that PASS.
 
