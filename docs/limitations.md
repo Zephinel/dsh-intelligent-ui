@@ -6,7 +6,7 @@
 
 ## 运行环境与兼容性
 
-- DSH 插件接口按 **0.4.0** 适配，`engines.dsh` 要求 `^0.4.0-rc.1`，已在 **0.4.0-rc.1** 完成类型、单元测试与构建门禁验证；真实 Web GUI 的逐功能回归尚未在 0.4.0 重跑（最近一次完整 GUI/浏览器套件验证是 0.7.2 的 0.3.0 记录）。内嵌 UI 使用 `conversation.chat.markdown.fence` 插槽。
+- DSH 插件接口按 **0.4.0** 适配，`engines.dsh` 要求 `^0.4.0-rc.1`，已在 **0.4.0-rc.1** 完成类型、单元测试与构建门禁验证；完整 **12/12** 浏览器套件已在 0.4 兼容修复的发布前提交 CI 中通过（两个浏览器 shard）；真实 DSH 0.4 0.4.0-rc.1 Web GUI 的逐功能手工回归仍待完成。内嵌 UI 使用 `conversation.chat.markdown.fence` 插槽。
 - 构建/测试/发布工作流使用 **Node.js 24**；`package.json` 仅以 `engines.dsh` 约束 DSH，仓库没有 Node `engines` 或 `.nvmrc` 版本锁。
 - 已验证平台是 macOS（Web + DSH Desktop）与 Windows（DSH Desktop）；Linux 未验证。
 - 浏览器半边要求部署组合 `@deepseek-ai/dsh-client-locale` 与 `@deepseek-ai/dsh-client-ui-theme` 的 locale、theme 服务（DSH Web 默认包含）；最小自定义 profile 缺少任一时开关和卡片不挂载。

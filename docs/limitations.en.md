@@ -6,7 +6,7 @@ This page lists only the **current** boundaries and unverified areas; implemente
 
 ## Runtime and compatibility
 
-- The DSH plugin API targets **0.4.0**; `engines.dsh` requires `^0.4.0-rc.1`, and **0.4.0-rc.1** has passed the typecheck, unit-test and build gates. A full per-feature GUI regression has not been re-run on 0.4.0 (the latest full GUI/browser-suite validation is the 0.7.2 record on 0.3.0). Inline UI uses the `conversation.chat.markdown.fence` slot.
+- The DSH plugin API targets **0.4.0**; `engines.dsh` requires `^0.4.0-rc.1`, and **0.4.0-rc.1** has passed the typecheck, unit-test and build gates. The full **12/12** browser suites passed in the pre-release commit CI for the DSH 0.4 compatibility fix (both browser shards); a full per-feature manual regression in the real **DSH 0.4 0.4.0-rc.1** Web GUI remains outstanding. Inline UI uses the `conversation.chat.markdown.fence` slot.
 - Build, test and release workflows use **Node.js 24**; `package.json` constrains only DSH through `engines.dsh`, and the repository pins neither Node `engines` nor `.nvmrc`.
 - Validated platforms are macOS (Web + DSH Desktop) and Windows (DSH Desktop); Linux is not verified.
 - The browser half requires the `@deepseek-ai/dsh-client-locale` and `@deepseek-ai/dsh-client-ui-theme` locale/theme services in the deployment (DSH Web includes both); a minimal profile without either cannot mount the switch or cards.
